@@ -1087,8 +1087,12 @@
         '특수채': 'bg-amber-50 text-amber-700'
       };
       const rem = remainingYears(b.maturityDate);
+      const isEstimated = (b.maturityLabel || '').includes('예정');
       const isUrgent = rem.days <= 30;
-      const matBadge = isUrgent
+      // 상환일이 아직 공시되지 않은 종목('YYYY.MM 예정')은 D-day를 단정하지 않는다.
+      const matBadge = isEstimated
+        ? `<div class="tabular-nums font-semibold text-slate-800">${b.maturityLabel}</div><div class="text-[10px] text-slate-400">${isUrgent ? '만기 임박' : `잔존 약 ${rem.years.toFixed(1)}년`}</div>`
+        : isUrgent
         ? `<div class="tabular-nums font-bold text-amber-700">${b.maturityLabel}</div><div class="text-[10px] font-semibold text-amber-600">D-${rem.days} 만기임박</div>`
         : `<div class="tabular-nums font-semibold text-slate-800">${b.maturityLabel}</div><div class="tabular-nums text-[10px] text-slate-400">잔존 약 ${rem.years.toFixed(1)}년</div>`;
 
