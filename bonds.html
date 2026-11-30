@@ -25,8 +25,8 @@
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-6">
       <span class="text-xs font-bold tracking-tight text-slate-200">KR 채권·파킹 ETF 통합 보드</span>
       <div class="inline-flex items-center gap-1 rounded-lg bg-slate-800 p-0.5 text-xs font-semibold">
-        <a href="./index.html" class="rounded-md px-3 py-1 transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">머니마켓 · CD금리 (12종)</a>
-        <a href="./bonds.html" class="rounded-md px-3 py-1 transition-colors bg-teal-600 text-white shadow-xs">만기매칭형 채권 (18종)</a>
+        <a href="./index.html" class="rounded-md px-3 py-1 transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">머니마켓 · CD금리 (<span id="navMmfCount">12</span>종)</a>
+        <a href="./bonds.html" class="rounded-md px-3 py-1 transition-colors bg-teal-600 text-white shadow-xs">만기매칭형 채권 (<span id="navBondCount">18</span>종)</a>
       </div>
     </div>
   </nav>
@@ -49,7 +49,7 @@
             <h1 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">국내 만기매칭형 채권 ETF 전체 비교 보드</h1>
             <span id="headerCountBadge" class="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700 ring-1 ring-inset ring-teal-600/20">
               <span class="h-1.5 w-1.5 rounded-full bg-teal-500"></span>
-              상장 유지 전종목 18종
+              상장 유지 전종목 <span id="headerCount">18</span>종
             </span>
           </div>
           <p class="text-xs text-slate-500">26·27·28·29년 및 32년+ 장기 국고채 포함 · 기준일 <span id="snapshotDateLabel" class="font-medium text-slate-700">2026.11.30</span></p>
@@ -335,159 +335,442 @@
     const BASE_DATE = new Date('2026-11-30T00:00:00+09:00');
     const STORAGE_KEY = 'kr_maturity_bond_etf_board_v2';
 
+    /* BEGIN_GENERATED_INITIAL */
     const INITIAL_BONDS = [
-      // 2026년 만기 (5종)
-      {
-        code: '473290', name: 'KODEX 26-12 회사채(AA-이상)액티브', issuer: '삼성자산운용',
-        maturityYear: 2026, maturityLabel: '2026.12.14', maturityDate: '2026-12-14',
-        bondType: '회사채', rating: 'AA-이상',
-        price: 10965, ret1m: 0.32, ret3m: 0.83, ret1y: 2.66, aum: 1873.00, fee: 0.0900, ter: 0.1000,
-        ytm: 3.10, ytmNote: '26.02 리포트', duration: 1.00, durNote: '26.02 리포트',
-        officialUrl: 'https://www.samsungfund.com/etf/product/view.do?id=2ETFL8', funUrl: null
-      },
-      {
-        code: '488980', name: 'SOL 26-12 회사채(AA-이상)액티브', issuer: '신한자산운용',
-        maturityYear: 2026, maturityLabel: '2026.12.10', maturityDate: '2026-12-10',
-        bondType: '회사채', rating: 'AA-이상',
-        price: 52530, ret1m: 0.29, ret3m: 0.84, ret1y: 3.06, aum: 1073.71, fee: 0.0500, ter: 0.0700,
-        ytm: 3.45, ytmNote: '26.11.20 공식', duration: 0.11, durNote: '26.11 공식',
-        officialUrl: 'https://www.soletf.co.kr/ko/fund/etf/211065', funUrl: 'https://www.funetf.co.kr/product/etf/view/KR7488980004'
-      },
-      {
-        code: '0117L0', name: 'KODEX 26-12 금융채(AA-이상)액티브', issuer: '삼성자산운용',
-        maturityYear: 2026, maturityLabel: '2026.12.10', maturityDate: '2026-12-10',
-        bondType: '금융채', rating: 'AA-이상',
-        price: 10230, ret1m: 0.29, ret3m: 0.81, ret1y: 2.92, aum: 4190.69, fee: 0.0900, ter: 0.1000,
-        ytm: null, ytmNote: '미확인', duration: null, durNote: '미확인',
-        officialUrl: 'https://www.samsungfund.com/etf/product/view.do?id=2ETFS7', funUrl: null
-      },
-      {
-        code: '0000Y0', name: 'HK 26-12 회사채(AA-이상)액티브', issuer: '흥국자산운용',
-        maturityYear: 2026, maturityLabel: '2026.12 예정', maturityDate: '2026-12-15',
-        bondType: '회사채', rating: 'AA-이상',
-        price: 102620, ret1m: 0.29, ret3m: 0.81, ret1y: 2.85, aum: 1241.80, fee: 0.0650, ter: 0.0800,
-        ytm: null, ytmNote: '미확인', duration: 0.16, durNote: 'FunETF 26.09',
-        officialUrl: null, funUrl: 'https://www.funetf.co.kr/product/etf/view/KR70000Y0004'
-      },
-      {
-        code: '0123S0', name: 'HANARO 26-12 은행채(AA+이상)액티브', issuer: 'NH-Amundi자산운용',
-        maturityYear: 2026, maturityLabel: '2026.12.11', maturityDate: '2026-12-11',
-        bondType: '은행채', rating: 'AA+이상',
-        price: 10260, ret1m: 0.28, ret3m: 0.80, ret1y: null, aum: 631.28, fee: 0.0200, ter: 0.0400,
-        ytm: null, ytmNote: '편입물 3.45~3.51%', duration: 0.33, durNote: 'FunETF 26.08',
-        officialUrl: 'https://www.hanaroetf.com/fund/BB6BC368BE7143F3', funUrl: 'https://www.funetf.co.kr/product/etf/view/KR70123S0004'
-      },
-
-      // 2027년 만기 (7종)
-      {
-        code: '480260', name: 'TIGER 27-04회사채(A+이상)액티브', issuer: '미래에셋자산운용',
-        maturityYear: 2027, maturityLabel: '2027.04.23', maturityDate: '2027-04-23',
-        bondType: '회사채', rating: 'A+이상',
-        price: 52365, ret1m: 0.37, ret3m: 0.84, ret1y: 2.40, aum: 3744.06, fee: 0.1000, ter: 0.1100,
-        ytm: 4.06, ytmNote: '26.11.27 공식', duration: 0.44, durNote: '26.11 공식',
-        officialUrl: 'https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7480260009', funUrl: null
-      },
-      {
-        code: '0091M0', name: 'HANARO 27-06 회사채(AA-이상)액티브', issuer: 'NH-Amundi자산운용',
-        maturityYear: 2027, maturityLabel: '2027.06.22', maturityDate: '2027-06-22',
-        bondType: '회사채', rating: 'AA-이상',
-        price: 10150, ret1m: 0.47, ret3m: 0.96, ret1y: 2.59, aum: 1306.68, fee: 0.0200, ter: 0.0400,
-        ytm: null, ytmNote: '편입물 4.06~4.31%', duration: 0.73, durNote: 'FunETF 26.09',
-        officialUrl: 'https://www.hanaroetf.com/fund/B3434986E5DB4480', funUrl: 'https://www.funetf.co.kr/product/etf/view/KR70091M0008'
-      },
-      {
-        code: '0269M0', name: 'RISE 27-11 회사채(AA-이상)액티브', issuer: 'KB자산운용',
-        maturityYear: 2027, maturityLabel: '2027.11.29', maturityDate: '2027-11-29',
-        bondType: '회사채', rating: 'AA-이상',
-        price: 50065, ret1m: null, ret3m: null, ret1y: null, aum: 1201.38, fee: 0.0500, ter: 0.0000,
-        ytm: null, ytmNote: '26.11 신규상장', duration: null, durNote: '미확인',
-        officialUrl: 'https://kbthink.com/securities-view.html?docId=20261117094952167K', funUrl: null
-      },
-      {
-        code: '0092C0', name: 'SOL 27-12 회사채(AA-이상)액티브', issuer: '신한자산운용',
-        maturityYear: 2027, maturityLabel: '2027.12.10', maturityDate: '2027-12-10',
-        bondType: '회사채', rating: 'AA-이상',
-        price: 50775, ret1m: 0.46, ret3m: 0.96, ret1y: 2.61, aum: 2199.63, fee: 0.0500, ter: 0.0700,
-        ytm: 4.51, ytmNote: '26.11.25 공식', duration: 1.12, durNote: '26.11 공식',
-        officialUrl: 'https://www.soletf.co.kr/ko/fund/etf/211095', funUrl: null
-      },
-      {
-        code: '0007F0', name: 'KODEX 27-12 회사채(AA-이상)액티브', issuer: '삼성자산운용',
-        maturityYear: 2027, maturityLabel: '2027.12 예정', maturityDate: '2027-12-15',
-        bondType: '회사채', rating: 'AA-이상',
-        price: 10280, ret1m: 0.44, ret3m: 0.93, ret1y: 2.25, aum: 8447.78, fee: 0.0900, ter: 0.1100,
-        ytm: 4.17, ytmNote: '26.10 리포트', duration: 1.15, durNote: '26.10 리포트',
-        officialUrl: 'https://www.samsungfund.com/etf/product/view.do?id=2ETFP7', funUrl: null
-      },
-      {
-        code: '0254C0', name: 'KODEX 27-12 금융채(AA-이상)액티브', issuer: '삼성자산운용',
-        maturityYear: 2027, maturityLabel: '2027.12 예정', maturityDate: '2027-12-15',
-        bondType: '금융채', rating: 'AA-이상',
-        price: 100530, ret1m: 0.38, ret3m: null, ret1y: null, aum: 7117.59, fee: 0.0900, ter: 0.0900,
-        ytm: null, ytmNote: '미확인', duration: null, durNote: '미확인',
-        officialUrl: 'https://www.samsungfund.com/etf/product/view.do?id=2ETFW5', funUrl: null
-      },
-      {
-        code: '0193M0', name: 'BNK 27-12 특수채(AAA이상)액티브', issuer: 'BNK자산운용',
-        maturityYear: 2027, maturityLabel: '2027.12.10', maturityDate: '2027-12-10',
-        bondType: '특수채', rating: 'AAA이상',
-        price: 50815, ret1m: 0.38, ret3m: 0.81, ret1y: null, aum: 1073.51, fee: 0.0700, ter: 0.0800,
-        ytm: null, ytmNote: '미확인', duration: 1.15, durNote: 'FunETF 26.09',
-        officialUrl: 'https://www.bnkasset.co.kr/product/mo_view4.aspx?pgbn=8&fund_cd=70008', funUrl: 'https://www.funetf.co.kr/product/etf/view/KR70193M0005'
-      },
-
-      // 2028~2029년 만기 (3종)
-      {
-        code: '0094K0', name: 'TIGER 28-04 회사채(A+이상)액티브', issuer: '미래에셋자산운용',
-        maturityYear: 2028, maturityLabel: '2028.04.21', maturityDate: '2028-04-21',
-        bondType: '회사채', rating: 'A+이상',
-        price: 98110, ret1m: 0.57, ret3m: 1.09, ret1y: 2.14, aum: 3007.19, fee: 0.1000, ter: 0.1200,
-        ytm: 4.50, ytmNote: '26.11.25 공식', duration: 1.84, durNote: '26.11 공식',
-        officialUrl: 'https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR70094K0007', funUrl: null
-      },
-      {
-        code: '0119H0', name: 'KODEX 28-12 회사채(AA-이상)액티브', issuer: '삼성자산운용',
-        maturityYear: 2028, maturityLabel: '2028.12 예정', maturityDate: '2028-12-15',
-        bondType: '회사채', rating: 'AA-이상',
-        price: 10060, ret1m: 0.61, ret3m: 1.14, ret1y: 1.73, aum: 5348.81, fee: 0.0900, ter: 0.1100,
-        ytm: null, ytmNote: '미확인', duration: null, durNote: '미확인',
-        officialUrl: 'https://www.samsungfund.com/etf/product/view.do?id=2ETFS8', funUrl: null
-      },
-      {
-        code: '0254W0', name: 'ACE 29-11 회사채(AA-이상)액티브', issuer: '한국투자신탁운용',
-        maturityYear: 2029, maturityLabel: '2029.11.27', maturityDate: '2029-11-27',
-        bondType: '회사채', rating: 'AA-이상',
-        price: 10070, ret1m: null, ret3m: null, ret1y: null, aum: 328.00, fee: 0.0500, ter: null,
-        ytm: 4.26, ytmNote: '26.11.26 공식', duration: 3.19, durNote: '26.11 공식',
-        officialUrl: 'https://www.aceetf.co.kr/fund/K55101EZ7990', funUrl: null
-      },
-
-      // 2030년+ 장기 국고채 만기 (3종)
-      {
-        code: '448490', name: 'HANARO 32-10 국고채액티브', issuer: 'NH-Amundi자산운용',
-        maturityYear: 2032, maturityLabel: '2032.10.27', maturityDate: '2032-10-27',
-        bondType: '국고채', rating: '국고채(무위험)',
-        price: 55210, ret1m: null, ret3m: null, ret1y: null, aum: 113.00, fee: 0.0500, ter: null,
-        ytm: 3.82, ytmNote: '26.11 공식', duration: 7.86, durNote: '공식 페이지',
-        officialUrl: 'https://www.hanaroetf.com/fund/F48E876CB3034394', funUrl: null
-      },
-      {
-        code: '457690', name: 'KODEX 33-06 국고채액티브', issuer: '삼성자산운용',
-        maturityYear: 2033, maturityLabel: '2033.06.10', maturityDate: '2033-06-10',
-        bondType: '국고채', rating: '국고채(무위험)',
-        price: 10830, ret1m: null, ret3m: null, ret1y: null, aum: null, fee: 0.1500, ter: null,
-        ytm: 3.81, ytmNote: '26.11.21 집계', duration: null, durNote: '미확인',
-        officialUrl: 'https://www.samsungfund.com/etf/product/view.do?id=2ETFJ5', funUrl: null
-      },
-      {
-        code: '457700', name: 'KODEX 53-09 국고채액티브', issuer: '삼성자산운용',
-        maturityYear: 2053, maturityLabel: '2053.09.10', maturityDate: '2053-09-10',
-        bondType: '국고채', rating: '국고채(무위험)',
-        price: 10300, ret1m: null, ret3m: null, ret1y: null, aum: 132.00, fee: 0.1500, ter: null,
-        ytm: 4.10, ytmNote: '26.11.18 FunETF', duration: 16.45, durNote: 'FunETF 26.11',
-        officialUrl: 'https://www.samsungfund.com/etf/product/view.do?id=2ETFJ6', funUrl: 'https://www.funetf.co.kr/product/etf/view/KR7457700003'
-      }
-    ];
+  {
+    "code": "0117L0",
+    "name": "KODEX 26-12 금융채(AA-이상)액티브",
+    "issuer": "삼성자산운용",
+    "maturityYear": 2026,
+    "maturityLabel": "2026.12.10",
+    "maturityDate": "2026-12-10",
+    "bondType": "금융채",
+    "rating": "AA-이상",
+    "price": 10230,
+    "ret1m": 0.29,
+    "ret3m": 0.79,
+    "ret1y": 2.92,
+    "aum": 4190.0,
+    "fee": 0.09,
+    "ter": 0.1,
+    "ytm": 3.4,
+    "ytmNote": "26.11.27 공식",
+    "duration": 0.03,
+    "durNote": "26.11.27 공식",
+    "officialUrl": "https://www.samsungfund.com/etf/product/view.do?id=2ETFS7",
+    "funUrl": null,
+    "isNew": false
+  },
+  {
+    "code": "488980",
+    "name": "SOL 26-12 회사채(AA-이상)액티브",
+    "issuer": "신한자산운용",
+    "maturityYear": 2026,
+    "maturityLabel": "2026.12.10",
+    "maturityDate": "2026-12-10",
+    "bondType": "회사채",
+    "rating": "AA-이상",
+    "price": 52530,
+    "ret1m": 0.29,
+    "ret3m": 0.81,
+    "ret1y": 3.06,
+    "aum": 1074.0,
+    "fee": 0.05,
+    "ter": 0.07,
+    "ytm": 3.45,
+    "ytmNote": "26.11.20 공식",
+    "duration": 0.11,
+    "durNote": "26.11 공식",
+    "officialUrl": "https://www.soletf.co.kr/ko/fund/etf/211065",
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7488980004",
+    "isNew": false
+  },
+  {
+    "code": "0123S0",
+    "name": "HANARO 26-12 은행채(AA+이상)액티브",
+    "issuer": "NH-Amundi자산운용",
+    "maturityYear": 2026,
+    "maturityLabel": "2026.12.11",
+    "maturityDate": "2026-12-11",
+    "bondType": "은행채",
+    "rating": "AA+이상",
+    "price": 10260,
+    "ret1m": 0.28,
+    "ret3m": 0.74,
+    "ret1y": null,
+    "aum": 631.0,
+    "fee": 0.02,
+    "ter": 0.04,
+    "ytm": null,
+    "ytmNote": "편입물 3.45~3.51%",
+    "duration": 0.33,
+    "durNote": "FunETF 26.08",
+    "officialUrl": "https://www.hanaroetf.com/fund/BB6BC368BE7143F3",
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR70123S0004",
+    "isNew": false
+  },
+  {
+    "code": "473290",
+    "name": "KODEX 26-12 회사채(AA-이상)액티브",
+    "issuer": "삼성자산운용",
+    "maturityYear": 2026,
+    "maturityLabel": "2026.12.14",
+    "maturityDate": "2026-12-14",
+    "bondType": "회사채",
+    "rating": "AA-이상",
+    "price": 10965,
+    "ret1m": 0.32,
+    "ret3m": 0.69,
+    "ret1y": 2.66,
+    "aum": 1873.0,
+    "fee": 0.09,
+    "ter": 0.1,
+    "ytm": 3.57,
+    "ytmNote": "26.11.27 공식",
+    "duration": 0.15,
+    "durNote": "26.11.27 공식",
+    "officialUrl": "https://www.samsungfund.com/etf/product/view.do?id=2ETFL8",
+    "funUrl": null,
+    "isNew": false
+  },
+  {
+    "code": "0000Y0",
+    "name": "HK 26-12 회사채(AA-이상)액티브",
+    "issuer": "흥국자산운용",
+    "maturityYear": 2026,
+    "maturityLabel": "2026.12 예정",
+    "maturityDate": "2026-12-15",
+    "bondType": "회사채",
+    "rating": "AA-이상",
+    "price": 102620,
+    "ret1m": 0.29,
+    "ret3m": 0.78,
+    "ret1y": 2.85,
+    "aum": 1242.0,
+    "fee": 0.065,
+    "ter": 0.08,
+    "ytm": null,
+    "ytmNote": "미확인",
+    "duration": 0.16,
+    "durNote": "FunETF 26.09",
+    "officialUrl": null,
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR70000Y0004",
+    "isNew": false
+  },
+  {
+    "code": "480260",
+    "name": "TIGER 27-04회사채(A+이상)액티브",
+    "issuer": "미래에셋자산운용",
+    "maturityYear": 2027,
+    "maturityLabel": "2027.04.23",
+    "maturityDate": "2027-04-23",
+    "bondType": "회사채",
+    "rating": "A+이상",
+    "price": 52355,
+    "ret1m": 0.37,
+    "ret3m": 0.82,
+    "ret1y": 2.4,
+    "aum": 3744.0,
+    "fee": 0.1,
+    "ter": 0.11,
+    "ytm": 4.06,
+    "ytmNote": "26.11.27 공식",
+    "duration": 0.44,
+    "durNote": "26.11 공식",
+    "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7480260009",
+    "funUrl": null,
+    "isNew": false
+  },
+  {
+    "code": "0091M0",
+    "name": "HANARO 27-06 회사채(AA-이상)액티브",
+    "issuer": "NH-Amundi자산운용",
+    "maturityYear": 2027,
+    "maturityLabel": "2027.06.22",
+    "maturityDate": "2027-06-22",
+    "bondType": "회사채",
+    "rating": "AA-이상",
+    "price": 10155,
+    "ret1m": 0.47,
+    "ret3m": 0.94,
+    "ret1y": 2.59,
+    "aum": 1307.0,
+    "fee": 0.02,
+    "ter": 0.04,
+    "ytm": null,
+    "ytmNote": "편입물 4.06~4.31%",
+    "duration": 0.73,
+    "durNote": "FunETF 26.09",
+    "officialUrl": "https://www.hanaroetf.com/fund/B3434986E5DB4480",
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR70091M0008",
+    "isNew": false
+  },
+  {
+    "code": "0269M0",
+    "name": "RISE 27-11 회사채(AA-이상)액티브",
+    "issuer": "KB자산운용",
+    "maturityYear": 2027,
+    "maturityLabel": "2027.11.29",
+    "maturityDate": "2027-11-29",
+    "bondType": "회사채",
+    "rating": "AA-이상",
+    "price": 50065,
+    "ret1m": null,
+    "ret3m": null,
+    "ret1y": null,
+    "aum": 1202.0,
+    "fee": 0.05,
+    "ter": 0.0,
+    "ytm": null,
+    "ytmNote": "26.11 신규상장",
+    "duration": null,
+    "durNote": "미확인",
+    "officialUrl": "https://kbthink.com/securities-view.html?docId=20261117094952167K",
+    "funUrl": null,
+    "isNew": false
+  },
+  {
+    "code": "0092C0",
+    "name": "SOL 27-12 회사채(AA-이상)액티브",
+    "issuer": "신한자산운용",
+    "maturityYear": 2027,
+    "maturityLabel": "2027.12.10",
+    "maturityDate": "2027-12-10",
+    "bondType": "회사채",
+    "rating": "AA-이상",
+    "price": 50770,
+    "ret1m": 0.46,
+    "ret3m": 0.99,
+    "ret1y": 2.61,
+    "aum": 2200.0,
+    "fee": 0.05,
+    "ter": 0.07,
+    "ytm": 4.51,
+    "ytmNote": "26.11.25 공식",
+    "duration": 1.12,
+    "durNote": "26.11 공식",
+    "officialUrl": "https://www.soletf.co.kr/ko/fund/etf/211095",
+    "funUrl": null,
+    "isNew": false
+  },
+  {
+    "code": "0193M0",
+    "name": "BNK 27-12 특수채(AAA이상)액티브",
+    "issuer": "BNK자산운용",
+    "maturityYear": 2027,
+    "maturityLabel": "2027.12.10",
+    "maturityDate": "2027-12-10",
+    "bondType": "특수채",
+    "rating": "AAA이상",
+    "price": 50815,
+    "ret1m": 0.38,
+    "ret3m": 0.84,
+    "ret1y": null,
+    "aum": 1074.0,
+    "fee": 0.07,
+    "ter": 0.08,
+    "ytm": null,
+    "ytmNote": "미확인",
+    "duration": 1.15,
+    "durNote": "FunETF 26.09",
+    "officialUrl": "https://www.bnkasset.co.kr/product/mo_view4.aspx?pgbn=8&fund_cd=70008",
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR70193M0005",
+    "isNew": false
+  },
+  {
+    "code": "0007F0",
+    "name": "KODEX 27-12 회사채(AA-이상)액티브",
+    "issuer": "삼성자산운용",
+    "maturityYear": 2027,
+    "maturityLabel": "2027.12 예정",
+    "maturityDate": "2027-12-15",
+    "bondType": "회사채",
+    "rating": "AA-이상",
+    "price": 10285,
+    "ret1m": 0.44,
+    "ret3m": 0.88,
+    "ret1y": 2.25,
+    "aum": 8448.0,
+    "fee": 0.09,
+    "ter": 0.11,
+    "ytm": 4.14,
+    "ytmNote": "26.11.27 공식",
+    "duration": 1.06,
+    "durNote": "26.11.27 공식",
+    "officialUrl": "https://www.samsungfund.com/etf/product/view.do?id=2ETFP7",
+    "funUrl": null,
+    "isNew": false
+  },
+  {
+    "code": "0254C0",
+    "name": "KODEX 27-12 금융채(AA-이상)액티브",
+    "issuer": "삼성자산운용",
+    "maturityYear": 2027,
+    "maturityLabel": "2027.12 예정",
+    "maturityDate": "2027-12-15",
+    "bondType": "금융채",
+    "rating": "AA-이상",
+    "price": 100532,
+    "ret1m": 0.38,
+    "ret3m": null,
+    "ret1y": null,
+    "aum": 7119.0,
+    "fee": 0.09,
+    "ter": 0.09,
+    "ytm": 3.92,
+    "ytmNote": "26.11.27 공식",
+    "duration": 1.24,
+    "durNote": "26.11.27 공식",
+    "officialUrl": "https://www.samsungfund.com/etf/product/view.do?id=2ETFW5",
+    "funUrl": null,
+    "isNew": false
+  },
+  {
+    "code": "0094K0",
+    "name": "TIGER 28-04 회사채(A+이상)액티브",
+    "issuer": "미래에셋자산운용",
+    "maturityYear": 2028,
+    "maturityLabel": "2028.04.21",
+    "maturityDate": "2028-04-21",
+    "bondType": "회사채",
+    "rating": "A+이상",
+    "price": 98092,
+    "ret1m": 0.57,
+    "ret3m": 1.11,
+    "ret1y": 2.14,
+    "aum": 3008.0,
+    "fee": 0.1,
+    "ter": 0.12,
+    "ytm": 4.5,
+    "ytmNote": "26.11.25 공식",
+    "duration": 1.84,
+    "durNote": "26.11 공식",
+    "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR70094K0007",
+    "funUrl": null,
+    "isNew": false
+  },
+  {
+    "code": "0119H0",
+    "name": "KODEX 28-12 회사채(AA-이상)액티브",
+    "issuer": "삼성자산운용",
+    "maturityYear": 2028,
+    "maturityLabel": "2028.12 예정",
+    "maturityDate": "2028-12-15",
+    "bondType": "회사채",
+    "rating": "AA-이상",
+    "price": 10062,
+    "ret1m": 0.61,
+    "ret3m": 1.21,
+    "ret1y": 1.73,
+    "aum": 5352.0,
+    "fee": 0.09,
+    "ter": 0.11,
+    "ytm": 4.14,
+    "ytmNote": "26.11.27 공식",
+    "duration": 1.7,
+    "durNote": "26.11.27 공식",
+    "officialUrl": "https://www.samsungfund.com/etf/product/view.do?id=2ETFS8",
+    "funUrl": null,
+    "isNew": false
+  },
+  {
+    "code": "0254W0",
+    "name": "ACE 29-11 회사채(AA-이상)액티브",
+    "issuer": "한국투자신탁운용",
+    "maturityYear": 2029,
+    "maturityLabel": "2029.11.27",
+    "maturityDate": "2029-11-27",
+    "bondType": "회사채",
+    "rating": "AA-이상",
+    "price": 10070,
+    "ret1m": null,
+    "ret3m": null,
+    "ret1y": null,
+    "aum": 327.0,
+    "fee": 0.05,
+    "ter": null,
+    "ytm": 4.27,
+    "ytmNote": "26.11.29 공식",
+    "duration": 2.59,
+    "durNote": "26.11.29 공식",
+    "officialUrl": "https://www.aceetf.co.kr/fund/K55101EZ7990",
+    "funUrl": null,
+    "isNew": false
+  },
+  {
+    "code": "448490",
+    "name": "HANARO 32-10 국고채액티브",
+    "issuer": "NH-Amundi자산운용",
+    "maturityYear": 2032,
+    "maturityLabel": "2032.10.27",
+    "maturityDate": "2032-10-27",
+    "bondType": "국고채",
+    "rating": "국고채(무위험)",
+    "price": 55180,
+    "ret1m": null,
+    "ret3m": 3.92,
+    "ret1y": null,
+    "aum": 113.0,
+    "fee": 0.05,
+    "ter": null,
+    "ytm": 3.82,
+    "ytmNote": "26.11.29 공식",
+    "duration": 7.86,
+    "durNote": "26.11.29 공식",
+    "officialUrl": "https://www.hanaroetf.com/fund/F48E876CB3034394",
+    "funUrl": null,
+    "isNew": false
+  },
+  {
+    "code": "457690",
+    "name": "KODEX 33-06 국고채액티브",
+    "issuer": "삼성자산운용",
+    "maturityYear": 2033,
+    "maturityLabel": "2033.06.10",
+    "maturityDate": "2033-06-10",
+    "bondType": "국고채",
+    "rating": "국고채(무위험)",
+    "price": 10845,
+    "ret1m": null,
+    "ret3m": 2.9,
+    "ret1y": null,
+    "aum": 176.0,
+    "fee": 0.15,
+    "ter": null,
+    "ytm": 3.8,
+    "ytmNote": "26.11.27 공식",
+    "duration": 5.74,
+    "durNote": "26.11.27 공식",
+    "officialUrl": "https://www.samsungfund.com/etf/product/view.do?id=2ETFJ5",
+    "funUrl": null,
+    "isNew": false
+  },
+  {
+    "code": "457700",
+    "name": "KODEX 53-09 국고채액티브",
+    "issuer": "삼성자산운용",
+    "maturityYear": 2053,
+    "maturityLabel": "2053.09.10",
+    "maturityDate": "2053-09-10",
+    "bondType": "국고채",
+    "rating": "국고채(무위험)",
+    "price": 10275,
+    "ret1m": null,
+    "ret3m": 11.27,
+    "ret1y": null,
+    "aum": 136.0,
+    "fee": 0.15,
+    "ter": null,
+    "ytm": 3.94,
+    "ytmNote": "26.11.27 공식",
+    "duration": 16.58,
+    "durNote": "26.11.27 공식",
+    "officialUrl": "https://www.samsungfund.com/etf/product/view.do?id=2ETFJ6",
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7457700003",
+    "isNew": false
+  }
+];
+    /* END_GENERATED_INITIAL */
 
     const state = {
       bonds: loadSavedBonds(),
@@ -591,6 +874,11 @@
       const c27 = state.bonds.filter(b => bucketOf(b.maturityYear) === '2027').length;
       const c2829 = state.bonds.filter(b => bucketOf(b.maturityYear) === '2028-2029').length;
       const c30p = state.bonds.filter(b => bucketOf(b.maturityYear) === '2030+').length;
+
+      const headerCount = document.getElementById('headerCount');
+      if (headerCount) headerCount.textContent = state.bonds.length;
+      const navCount = document.getElementById('navBondCount');
+      if (navCount) navCount.textContent = state.bonds.length;
 
       document.getElementById('cntAll').textContent = state.bonds.length;
       document.getElementById('cnt2026').textContent = c26;
@@ -1010,6 +1298,18 @@
       renderSimulator();
     }
 
+    async function loadOtherBoardCount() {
+      try {
+        const res = await fetch('./data/etf_snapshot.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const payload = await res.json();
+        const el = document.getElementById('navMmfCount');
+        if (el && payload && Array.isArray(payload.etfs)) el.textContent = payload.etfs.length;
+      } catch (e) {
+        // 다른 보드 JSON을 못 읽어도 현재 보드 표시에는 영향이 없다.
+      }
+    }
+
     async function loadRemoteSnapshotIfHosted() {
       try {
         const res = await fetch('./data/maturity_bonds.json?t=' + Date.now(), { cache: 'no-store' });
@@ -1206,6 +1506,7 @@
       bindEvents();
       renderAll();
       loadRemoteSnapshotIfHosted();
+      loadOtherBoardCount();
     });
   </script>
 </body>

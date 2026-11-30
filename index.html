@@ -36,8 +36,8 @@
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-6">
       <span class="text-xs font-bold tracking-tight text-slate-200">KR 채권·파킹 ETF 통합 보드</span>
       <div class="inline-flex items-center gap-1 rounded-lg bg-slate-800 p-0.5 text-xs font-semibold">
-        <a href="./index.html" class="rounded-md px-3 py-1 transition-colors bg-indigo-600 text-white shadow-xs">머니마켓 · CD금리 (12종)</a>
-        <a href="./bonds.html" class="rounded-md px-3 py-1 transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">만기매칭형 채권 (18종)</a>
+        <a href="./index.html" class="rounded-md px-3 py-1 transition-colors bg-indigo-600 text-white shadow-xs">머니마켓 · CD금리 (<span id="navMmfCount">12</span>종)</a>
+        <a href="./bonds.html" class="rounded-md px-3 py-1 transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">만기매칭형 채권 (<span id="navBondCount">18</span>종)</a>
       </div>
     </div>
   </nav>
@@ -60,7 +60,7 @@
             <h1 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">국내 머니마켓 · CD금리 ETF 비교 보드</h1>
             <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
               <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-              검증 데이터 12종
+              검증 데이터 <span id="headerCount">12</span>종
             </span>
           </div>
           <p class="text-xs text-slate-500">운용사 공식 YTM·듀레이션 및 FunETF NAV·기간수익률 기준 · 스냅샷 기준일 <span id="snapshotDateLabel" class="font-medium text-slate-700">2026.11.27</span></p>
@@ -93,9 +93,9 @@
         </div>
         <div class="mt-2 flex items-baseline gap-2">
           <span id="kpiCd91" class="tabular-nums text-2xl font-bold text-slate-900">3.40%</span>
-          <span class="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600">전일 보합</span>
+          <span id="kpiCd91Delta" class="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600">전일 보합</span>
         </div>
-        <p class="mt-1.5 text-xs text-slate-500">기준일 2026.11.27 · 금융투자협회 고시</p>
+        <p class="mt-1.5 text-xs text-slate-500">기준일 <span id="kpiCd91Date" class="font-medium text-slate-700">2026.11.27</span> · 금융투자협회 고시</p>
       </div>
 
       <!-- KOFR -->
@@ -108,16 +108,16 @@
         </div>
         <div class="mt-2 flex items-baseline gap-2">
           <span id="kpiKofr" class="tabular-nums text-2xl font-bold text-slate-900">3.319%</span>
-          <span class="rounded bg-rose-50 px-1.5 py-0.5 text-xs font-semibold text-rose-700">+0.177%p</span>
+          <span id="kpiKofrDelta" class="rounded bg-rose-50 px-1.5 py-0.5 text-xs font-semibold text-rose-700">+0.177%p</span>
         </div>
-        <p class="mt-1.5 text-xs text-slate-500">기준일 2026.11.26 · 30일 평균 3.069%</p>
+        <p class="mt-1.5 text-xs text-slate-500">기준일 <span id="kpiKofrDate" class="font-medium text-slate-700">2026.11.26</span> · 30일 평균 <span id="kpiKofrAvg30" class="font-medium text-slate-700">3.069%</span></p>
       </div>
 
       <!-- MMF Avg YTM -->
       <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">머니마켓 평균 공식 YTM</span>
-          <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">5종 검증</span>
+          <span id="kpiMmfBadge" class="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">5종 검증</span>
         </div>
         <div class="mt-2 flex items-baseline gap-2">
           <span id="kpiAvgYtm" class="tabular-nums text-2xl font-bold text-indigo-600">-</span>
@@ -130,7 +130,7 @@
       <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">CD금리 ETF 1년 최고 수익률</span>
-          <span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">7종 검증</span>
+          <span id="kpiCdBedge" class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">7종 검증</span>
         </div>
         <div class="mt-2 flex items-baseline gap-2">
           <span id="kpiTopCd1y" class="tabular-nums text-2xl font-bold text-slate-900">-</span>
@@ -352,272 +352,277 @@
   </div>
 
   <script>
-    // Verified Snapshot Data (Tool-verified late Nov 2026)
+    /* BEGIN_GENERATED_INITIAL */
     const INITIAL_RATES = {
-      cd91: 3.40,
-      cd91Date: '2026.11.27',
-      kofr: 3.319,
-      kofrDate: '2026.11.26',
-      kofrAvg30: 3.069
-    };
+  "cd91": 3.4,
+  "cd91Date": "2026.11.26",
+  "kofr": 3.351,
+  "kofrDate": "2026.11.27",
+  "kofrAvg30": 3.106,
+  "kofrAvg5": 3.303,
+  "kofrAvg90": 3.07,
+  "kofrAvg180": 2.874,
+  "kofrIndex": 1206.27443,
+  "kofrChange": 0.032,
+  "kofrProvisional": true,
+  "cd91Change": 0.01
+};
 
     const INITIAL_ETFS = [
-      // 머니마켓 ETF (5종 - 공식 YTM·듀레이션 + NAV/수익률 검증 완료)
-      {
-        code: '488770',
-        name: 'KODEX 머니마켓액티브',
-        issuer: '삼성자산운용',
-        category: 'mmf',
-        ytm: 3.73,
-        ytmType: '공식 YTM',
-        duration: 0.08,
-        durationNote: '공식',
-        nav: 106256.59,
-        price: 106275,
-        ret1m: 0.30,
-        ret3m: 0.90,
-        ret1y: 3.40,
-        aum: 127094,
-        fee: 0.050,
-        ter: 0.0634,
-        asOf: '2026.11.23',
-        officialUrl: 'https://m.samsungfund.com/etf/product/view.do?id=2ETFO1',
-        funUrl: null
-      },
-      {
-        code: '0043B0',
-        name: 'TIGER 머니마켓액티브',
-        issuer: '미래에셋자산운용',
-        category: 'mmf',
-        ytm: 3.65,
-        ytmType: '공식 YTM',
-        duration: 0.12,
-        durationNote: '공식',
-        nav: 101988.12,
-        price: 102000,
-        ret1m: 0.31,
-        ret3m: null,
-        ret1y: 3.40,
-        aum: 40400,
-        fee: 0.040,
-        ter: null,
-        asOf: '2026.11.27',
-        officialUrl: 'https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR70043B0000',
-        funUrl: null
-      },
-      {
-        code: '487340',
-        name: 'ACE 머니마켓액티브',
-        issuer: '한국투자신탁운용',
-        category: 'mmf',
-        ytm: 3.83,
-        ytmType: '공식 YTM',
-        duration: 0.20,
-        durationNote: '공식',
-        nav: 102310.72,
-        price: 106825,
-        ret1m: 0.32,
-        ret3m: 0.93,
-        ret1y: 3.42,
-        aum: 12240,
-        fee: 0.050,
-        ter: null,
-        asOf: '2026.11.26',
-        officialUrl: 'https://www.aceetf.co.kr/fund/K55101EC8482',
-        funUrl: null
-      },
-      {
-        code: '476450',
-        name: 'KIWOOM 머니마켓액티브',
-        issuer: '키움투자자산운용',
-        category: 'mmf',
-        ytm: 3.803,
-        ytmType: '공식 YTM',
-        duration: 0.180,
-        durationNote: '공식',
-        nav: 53111.29,
-        price: 53110,
-        ret1m: 0.31,
-        ret3m: 0.86,
-        ret1y: 3.14,
-        aum: 2292,
-        fee: 0.050,
-        ter: null,
-        asOf: '2026.11.26',
-        officialUrl: 'https://www.kiwoometf.com/service/etf/KO02010200M?gcode=476450',
-        funUrl: 'https://www.funetf.co.kr/product/etf/view/KR7476450002'
-      },
-      {
-        code: '479080',
-        name: '1Q 머니마켓액티브',
-        issuer: '하나자산운용',
-        category: 'mmf',
-        ytm: 3.76,
-        ytmType: '공식 YTM',
-        duration: 0.14,
-        durationNote: '공식',
-        nav: 52688.21,
-        price: 52700,
-        ret1m: 0.33,
-        ret3m: 0.92,
-        ret1y: 3.34,
-        aum: 7744,
-        fee: 0.050,
-        ter: 0.0641,
-        asOf: '2026.11.28',
-        officialUrl: 'https://www.hanaam.com/1qetf/etf/detail?id=5',
-        funUrl: null
-      },
-
-      // CD금리 ETF (7종 - FunETF 및 공식 성과·참고금리 검증 완료)
-      {
-        code: '459580',
-        name: 'KODEX CD금리액티브(합성)',
-        issuer: '삼성자산운용',
-        category: 'cd',
-        ytm: null,
-        ytmType: 'CD 91일 추종',
-        duration: null,
-        durationNote: '합성 미공시',
-        nav: null,
-        price: 1072970,
-        ret1m: 0.28,
-        ret3m: 0.81,
-        ret1y: 2.94,
-        aum: 63000,
-        fee: 0.020,
-        ter: 0.0308,
-        asOf: '2026.11.26',
-        officialUrl: 'https://www.samsungfund.com/etf/product/view.do?id=2ETFJ8',
-        funUrl: 'https://www.funetf.co.kr/product/etf/report/2ETFJ8'
-      },
-      {
-        code: '357870',
-        name: 'TIGER CD금리투자KIS(합성)',
-        issuer: '미래에셋자산운용',
-        category: 'cd',
-        ytm: 3.40,
-        ytmType: '참고(CD 91일)',
-        duration: 0.25,
-        durationNote: '기초지수',
-        nav: 58245.24,
-        price: 58250,
-        ret1m: 0.27,
-        ret3m: 0.74,
-        ret1y: 2.82,
-        aum: 37842,
-        fee: 0.030,
-        ter: null,
-        asOf: '2026.11.27',
-        officialUrl: 'https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7357870005',
-        funUrl: null
-      },
-      {
-        code: '475630',
-        name: 'TIGER CD1년금리액티브(합성)',
-        issuer: '미래에셋자산운용',
-        category: 'cd',
-        ytm: 3.97,
-        ytmType: '참고(CD 1년)',
-        duration: null,
-        durationNote: '합성 미공시',
-        nav: 1084520.17,
-        price: 1084525,
-        ret1m: 0.34,
-        ret3m: 0.89,
-        ret1y: 3.05,
-        aum: 12988,
-        fee: 0.0098,
-        ter: 0.0249,
-        asOf: '2026.11.27',
-        officialUrl: 'https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7475630000',
-        funUrl: 'https://www.funetf.co.kr/product/etf/view/KR7475630000'
-      },
-      {
-        code: '499660',
-        name: 'TIGER CD금리플러스액티브(합성)',
-        issuer: '미래에셋자산운용',
-        category: 'cd',
-        ytm: null,
-        ytmType: 'CD 91일+CPI',
-        duration: null,
-        durationNote: '합성 미공시',
-        nav: 1000306.48,
-        price: 1000310,
-        ret1m: 0.28,
-        ret3m: 0.81,
-        ret1y: 2.99,
-        aum: 4469,
-        fee: 0.0098,
-        ter: null,
-        asOf: '2026.11.27',
-        officialUrl: 'https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7499660009',
-        funUrl: null
-      },
-      {
-        code: '477080',
-        name: 'RISE CD금리액티브(합성)',
-        issuer: 'KB자산운용',
-        category: 'cd',
-        ytm: null,
-        ytmType: 'CD 91일 추종',
-        duration: null,
-        durationNote: '합성 미공시',
-        nav: 108170.19,
-        price: 108175,
-        ret1m: 0.30,
-        ret3m: 0.80,
-        ret1y: 2.90,
-        aum: 16144,
-        fee: 0.020,
-        ter: null,
-        asOf: '2026.11.13',
-        officialUrl: null,
-        funUrl: 'https://www.funetf.co.kr/product/etf/view/KR7477080006'
-      },
-      {
-        code: '458210',
-        name: 'KIWOOM CD금리액티브(합성)',
-        issuer: '키움투자자산운용',
-        category: 'cd',
-        ytm: 3.38,
-        ytmType: '참고(CD 91일)',
-        duration: null,
-        durationNote: '합성 미공시',
-        nav: 111257.94,
-        price: 111285,
-        ret1m: 0.29,
-        ret3m: 0.78,
-        ret1y: 2.88,
-        aum: 1995,
-        fee: 0.030,
-        ter: null,
-        asOf: '2026.11.21',
-        officialUrl: 'https://www.kiwoometf.com/service/etf/KO02010200M?gcode=458210',
-        funUrl: 'https://www.funetf.co.kr/product/etf/view/KR7458210002'
-      },
-      {
-        code: '491610',
-        name: '1Q CD금리액티브(합성)',
-        issuer: '하나자산운용',
-        category: 'cd',
-        ytm: 3.40,
-        ytmType: '공식 YTM',
-        duration: null,
-        durationNote: '합성 미공시',
-        nav: 103072.03,
-        price: 103075,
-        ret1m: 0.29,
-        ret3m: 0.80,
-        ret1y: 2.88,
-        aum: 1502,
-        fee: 0.020,
-        ter: null,
-        asOf: '2026.11.27',
-        officialUrl: 'https://www.hanaam.com/1qetf/etf/detail?id=7',
-        funUrl: 'https://www.funetf.co.kr/product/etf/view/KR7491610002'
-      }
-    ];
+  {
+    "code": "488770",
+    "name": "KODEX 머니마켓액티브",
+    "issuer": "삼성자산운용",
+    "category": "mmf",
+    "ytm": 3.8,
+    "ytmType": "공식 YTM",
+    "duration": 0.09,
+    "durationNote": "공식",
+    "nav": 106338.0,
+    "price": 106337,
+    "ret1m": 0.3,
+    "ret3m": 0.93,
+    "ret1y": 3.4,
+    "aum": 123824,
+    "fee": 0.05,
+    "ter": 0.0634,
+    "asOf": "2026.11.27",
+    "officialUrl": "https://m.samsungfund.com/etf/product/view.do?id=2ETFO1",
+    "funUrl": null
+  },
+  {
+    "code": "0043B0",
+    "name": "TIGER 머니마켓액티브",
+    "issuer": "미래에셋자산운용",
+    "category": "mmf",
+    "ytm": 3.65,
+    "ytmType": "공식 YTM",
+    "duration": 0.12,
+    "durationNote": "공식",
+    "nav": 102004.0,
+    "price": 102010,
+    "ret1m": 0.31,
+    "ret3m": 0.95,
+    "ret1y": 3.4,
+    "aum": 40420,
+    "fee": 0.04,
+    "ter": null,
+    "asOf": "2026.11.27",
+    "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR70043B0000",
+    "funUrl": null
+  },
+  {
+    "code": "487340",
+    "name": "ACE 머니마켓액티브",
+    "issuer": "한국투자신탁운용",
+    "category": "mmf",
+    "ytm": 3.86,
+    "ytmType": "공식 YTM",
+    "duration": 0.172,
+    "durationNote": "공식",
+    "nav": 102367.0,
+    "price": 102365,
+    "ret1m": 0.32,
+    "ret3m": 0.95,
+    "ret1y": 3.42,
+    "aum": 12247,
+    "fee": 0.05,
+    "ter": null,
+    "asOf": "2026.11.29",
+    "officialUrl": "https://www.aceetf.co.kr/fund/K55101EC8482",
+    "funUrl": null
+  },
+  {
+    "code": "476450",
+    "name": "KIWOOM 머니마켓액티브",
+    "issuer": "키움투자자산운용",
+    "category": "mmf",
+    "ytm": 3.808,
+    "ytmType": "공식 YTM",
+    "duration": 0.181,
+    "durationNote": "공식",
+    "nav": 53271.0,
+    "price": 53265,
+    "ret1m": 0.31,
+    "ret3m": 0.94,
+    "ret1y": 3.14,
+    "aum": 2577,
+    "fee": 0.05,
+    "ter": null,
+    "asOf": "2026.11.29",
+    "officialUrl": "https://www.kiwoometf.com/service/etf/KO02010200M?gcode=476450",
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7476450002"
+  },
+  {
+    "code": "479080",
+    "name": "1Q 머니마켓액티브",
+    "issuer": "하나자산운용",
+    "category": "mmf",
+    "ytm": 3.77,
+    "ytmType": "공식 YTM",
+    "duration": 0.14,
+    "durationNote": "공식",
+    "nav": 52711.0,
+    "price": 52715,
+    "ret1m": 0.33,
+    "ret3m": 0.92,
+    "ret1y": 3.34,
+    "aum": 7537,
+    "fee": 0.05,
+    "ter": 0.0641,
+    "asOf": "2026.11.29",
+    "officialUrl": "https://www.hanaam.com/1qetf/etf/detail?id=5",
+    "funUrl": null
+  },
+  {
+    "code": "459580",
+    "name": "KODEX CD금리액티브(합성)",
+    "issuer": "삼성자산운용",
+    "category": "cd",
+    "ytm": null,
+    "ytmType": "CD 91일 추종",
+    "duration": null,
+    "durationNote": "합성 미공시",
+    "nav": 1073467.0,
+    "price": 1073075,
+    "ret1m": 0.28,
+    "ret3m": 0.81,
+    "ret1y": 2.94,
+    "aum": 63332,
+    "fee": 0.02,
+    "ter": 0.0308,
+    "asOf": "2026.11.26",
+    "officialUrl": "https://www.samsungfund.com/etf/product/view.do?id=2ETFJ8",
+    "funUrl": "https://www.funetf.co.kr/product/etf/report/2ETFJ8"
+  },
+  {
+    "code": "357870",
+    "name": "TIGER CD금리투자KIS(합성)",
+    "issuer": "미래에셋자산운용",
+    "category": "cd",
+    "ytm": 3.4,
+    "ytmType": "참고(CD 91일)",
+    "duration": 0.25,
+    "durationNote": "기초지수",
+    "nav": 58249.0,
+    "price": 58245,
+    "ret1m": 0.27,
+    "ret3m": 0.84,
+    "ret1y": 2.82,
+    "aum": 37856,
+    "fee": 0.03,
+    "ter": null,
+    "asOf": "2026.11.27",
+    "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7357870005",
+    "funUrl": null
+  },
+  {
+    "code": "475630",
+    "name": "TIGER CD1년금리액티브(합성)",
+    "issuer": "미래에셋자산운용",
+    "category": "cd",
+    "ytm": 3.97,
+    "ytmType": "참고(CD 1년)",
+    "duration": null,
+    "durationNote": "합성 미공시",
+    "nav": 1072982.0,
+    "price": 1066215,
+    "ret1m": 0.34,
+    "ret3m": 0.89,
+    "ret1y": 3.05,
+    "aum": 12719,
+    "fee": 0.0098,
+    "ter": 0.0249,
+    "asOf": "2026.11.27",
+    "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7475630000",
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7475630000"
+  },
+  {
+    "code": "499660",
+    "name": "TIGER CD금리플러스액티브(합성)",
+    "issuer": "미래에셋자산운용",
+    "category": "cd",
+    "ytm": null,
+    "ytmType": "CD 91일+CPI",
+    "duration": null,
+    "durationNote": "합성 미공시",
+    "nav": 1007425.0,
+    "price": 1000210,
+    "ret1m": 0.28,
+    "ret3m": 0.85,
+    "ret1y": 2.99,
+    "aum": 4470,
+    "fee": 0.0098,
+    "ter": null,
+    "asOf": "2026.11.27",
+    "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7499660009",
+    "funUrl": null
+  },
+  {
+    "code": "477080",
+    "name": "RISE CD금리액티브(합성)",
+    "issuer": "KB자산운용",
+    "category": "cd",
+    "ytm": null,
+    "ytmType": "CD 91일 추종",
+    "duration": null,
+    "durationNote": "합성 미공시",
+    "nav": 108316.0,
+    "price": 108315,
+    "ret1m": 0.3,
+    "ret3m": 0.81,
+    "ret1y": 2.9,
+    "aum": 16283,
+    "fee": 0.02,
+    "ter": null,
+    "asOf": "2026.11.13",
+    "officialUrl": null,
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7477080006"
+  },
+  {
+    "code": "458210",
+    "name": "KIWOOM CD금리액티브(합성)",
+    "issuer": "키움투자자산운용",
+    "category": "cd",
+    "ytm": 3.4,
+    "ytmType": "참고(CD 91일)",
+    "duration": null,
+    "durationNote": "합성 미공시",
+    "nav": 111430.0,
+    "price": 111445,
+    "ret1m": 0.29,
+    "ret3m": 0.81,
+    "ret1y": 2.88,
+    "aum": 1998,
+    "fee": 0.03,
+    "ter": null,
+    "asOf": "2026.11.29",
+    "officialUrl": "https://www.kiwoometf.com/service/etf/KO02010200M?gcode=458210",
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7458210002"
+  },
+  {
+    "code": "491610",
+    "name": "1Q CD금리액티브(합성)",
+    "issuer": "하나자산운용",
+    "category": "cd",
+    "ytm": 3.4,
+    "ytmType": "공식 YTM",
+    "duration": null,
+    "durationNote": "합성 미공시",
+    "nav": 103137.0,
+    "price": 103140,
+    "ret1m": 0.29,
+    "ret3m": 0.78,
+    "ret1y": 2.88,
+    "aum": 1411,
+    "fee": 0.02,
+    "ter": null,
+    "asOf": "2026.11.29",
+    "officialUrl": "https://www.hanaam.com/1qetf/etf/detail?id=7",
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7491610002"
+  }
+];
+    /* END_GENERATED_INITIAL */
 
     const STORAGE_KEY = 'kr_mmf_cd_etf_board_v1';
 
@@ -689,9 +694,20 @@
       const mmfs = state.etfs.filter(e => e.category === 'mmf' && typeof e.ytm === 'number');
       const cds = state.etfs.filter(e => e.category === 'cd');
 
+      const mmfCount = state.etfs.filter(e => e.category === 'mmf').length;
       document.getElementById('countAll').textContent = state.etfs.length;
-      document.getElementById('countMmf').textContent = state.etfs.filter(e => e.category === 'mmf').length;
+      document.getElementById('countMmf').textContent = mmfCount;
       document.getElementById('countCd').textContent = cds.length;
+
+      // 내비게이션·헤더의 종목 수는 데이터에서 계산해 하드코딩 어긋남을 막는다.
+      const headerCount = document.getElementById('headerCount');
+      if (headerCount) headerCount.textContent = state.etfs.length;
+      const navCount = document.getElementById('navMmfCount');
+      if (navCount) navCount.textContent = state.etfs.length;
+      const mmfBadge = document.getElementById('kpiMmfBadge');
+      if (mmfBadge) mmfBadge.textContent = mmfCount + '종 검증';
+      const cdBadge = document.getElementById('kpiCdBedge');
+      if (cdBadge) cdBadge.textContent = cds.length + '종 검증';
 
       if (mmfs.length > 0) {
         const avgYtm = mmfs.reduce((s, e) => s + e.ytm, 0) / mmfs.length;
@@ -1153,8 +1169,59 @@
       modal.classList.remove('flex');
     }
 
+    function renderRates() {
+      const r = state.rates || {};
+      const cd = document.getElementById('kpiCd91');
+      const kofr = document.getElementById('kpiKofr');
+
+      if (cd && typeof r.cd91 === 'number') cd.textContent = Number(r.cd91).toFixed(2) + '%';
+      if (kofr && typeof r.kofr === 'number') kofr.textContent = Number(r.kofr).toFixed(3) + '%';
+
+      const cdDate = document.getElementById('kpiCd91Date');
+      if (cdDate && r.cd91Date) cdDate.textContent = r.cd91Date;
+      const kofrDate = document.getElementById('kpiKofrDate');
+      if (kofrDate && r.kofrDate) kofrDate.textContent = r.kofrDate;
+      const kofrAvg = document.getElementById('kpiKofrAvg30');
+      if (kofrAvg && typeof r.kofrAvg30 === 'number') kofrAvg.textContent = Number(r.kofrAvg30).toFixed(3) + '%';
+
+      const cdDelta = document.getElementById('kpiCd91Delta');
+      if (cdDelta) {
+        const d = typeof r.cd91Change === 'number' ? r.cd91Change : null;
+        if (d === null) {
+          cdDelta.textContent = '전일 보합';
+          cdDelta.className = 'rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600';
+        } else if (Math.abs(d) < 0.005) {
+          cdDelta.textContent = '전일 보합';
+          cdDelta.className = 'rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600';
+        } else {
+          cdDelta.textContent = (d > 0 ? '+' : '') + d.toFixed(2) + '%p';
+          cdDelta.className = d > 0
+            ? 'rounded bg-rose-50 px-1.5 py-0.5 text-xs font-semibold text-rose-700'
+            : 'rounded bg-blue-50 px-1.5 py-0.5 text-xs font-semibold text-blue-700';
+        }
+      }
+
+      const kofrDelta = document.getElementById('kpiKofrDelta');
+      if (kofrDelta) {
+        const d = typeof r.kofrChange === 'number' ? r.kofrChange : null;
+        if (d === null) {
+          kofrDelta.textContent = '전일 보합';
+          kofrDelta.className = 'rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600';
+        } else if (Math.abs(d) < 0.0005) {
+          kofrDelta.textContent = '전일 보합';
+          kofrDelta.className = 'rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600';
+        } else {
+          kofrDelta.textContent = (d > 0 ? '+' : '') + d.toFixed(3) + '%p';
+          kofrDelta.className = d > 0
+            ? 'rounded bg-rose-50 px-1.5 py-0.5 text-xs font-semibold text-rose-700'
+            : 'rounded bg-blue-50 px-1.5 py-0.5 text-xs font-semibold text-blue-700';
+        }
+      }
+    }
+
     function renderAll() {
       updateKPIs();
+      renderRates();
       renderScatterChart();
       renderBarChart();
       renderTable();
@@ -1325,21 +1392,29 @@ async function loadRemoteSnapshotIfHosted() {
         const payload = await res.json();
         if (payload && Array.isArray(payload.etfs) && payload.etfs.length > 0) {
           state.etfs = payload.etfs;
-          if (payload.rates) {
-            state.rates = { ...state.rates, ...payload.rates };
-            const cdEl = document.getElementById('kpiCd91');
-            const kofrEl = document.getElementById('kpiKofr');
-            if (cdEl && typeof state.rates.cd91 === 'number') cdEl.textContent = state.rates.cd91.toFixed(2) + '%';
-            if (kofrEl && typeof state.rates.kofr === 'number') kofrEl.textContent = state.rates.kofr.toFixed(3) + '%';
-          }
+          if (payload.rates) state.rates = { ...state.rates, ...payload.rates };
           if (payload.updatedAt) {
             const lbl = document.getElementById('snapshotDateLabel');
             if (lbl) lbl.textContent = payload.updatedAt;
           }
+          // 배포본 스냅샷이 있으면 그 값을 우선 사용하고, 로컬 임시 수정본은 서버 기준으로 맞춘다.
+          persistEtfs();
           renderAll();
         }
       } catch (err) {
         // Fallback silently to embedded verified snapshot when opened locally
+      }
+    }
+
+    async function loadOtherBoardCount() {
+      try {
+        const res = await fetch('./data/maturity_bonds.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const payload = await res.json();
+        const el = document.getElementById('navBondCount');
+        if (el && payload && Array.isArray(payload.bonds)) el.textContent = payload.bonds.length;
+      } catch (err) {
+        // 다른 보드 JSON을 못 읽어도 현재 보드 표시에는 영향이 없다.
       }
     }
 
@@ -1348,6 +1423,7 @@ async function loadRemoteSnapshotIfHosted() {
       bindEvents();
       renderAll();
       loadRemoteSnapshotIfHosted();
+      loadOtherBoardCount();
     });
   </script>
 </body>

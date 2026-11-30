@@ -1,102 +1,569 @@
 """
 국내 머니마켓 · CD금리 ETF 일일 자동 수집 스크립트
-- 종목별 독립 파싱 구조: 특정 운용사 페이지가 일시 실패해도 기존 검증 값을 보존하여 전체 보드가 비지 않도록 설계
-- GitHub Actions에서 매일 오전 9시(KST) 자동 실행
+- 운용사별 공식 페이지/공식 API에서 YTM·듀레이션을 수집 (실패 시 기존 검증 값 보존)
+- 시세·기준가(NAV)·순자산·3개월 수익률은 네이버 금융 ETF 목록에서 일괄 갱신
+- KOFR은 한국예탁결제원 공식 서비스(callServletService)에서 직접 수집
+- 기준일(asOf)은 '오늘 날짜'가 아니라 각 출처가 고시한 기준일을 그대로 사용
+- GitHub Actions에서 매일 평일 오전 9시(KST) 자동 실행
 """
 import datetime as dt
 import json
 import re
+import socket
+import ssl
+import sys
+import tempfile
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 import requests
 from bs4 import BeautifulSoup
 
-SNAPSHOT_PATH = Path(__file__).resolve().parent.parent / "data" / "etf_snapshot.json"
+ROOT = Path(__file__).resolve().parent.parent
+SNAPSHOT_PATH = ROOT / "data" / "etf_snapshot.json"
+INDEX_HTML_PATH = ROOT / "index.html"
+
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
     ),
-    "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7",
+    "Upgrade-Insecure-Requests": "1",
 }
-TIMEOUT = 15
+TIMEOUT = 25
+
+SESSION = requests.Session()
+SESSION.headers.update(HEADERS)
+
+# ---------------------------------------------------------------- utilities
 
 
-def fetch_text(url: str) -> Optional[str]:
-    try:
-        resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
-        resp.raise_for_status()
-        resp.encoding = resp.apparent_encoding or "utf-8"
-        soup = BeautifulSoup(resp.text, "lxml")
-        return soup.get_text(" ", strip=True)
-    except Exception as exc:
-        print(f"[WARN] Fetch failed for {url}: {exc}")
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def dotted(ymd: Optional[str]) -> Optional[str]:
+    """'20261127' / '2026-11-27' / '2026.11.27' -> '2026.11.27'"""
+    if not ymd:
         return None
-
-
-def extract_float(pattern: str, text: str) -> Optional[float]:
-    m = re.search(pattern, text)
+    s = str(ymd).strip()
+    m = re.fullmatch(r"(\d{4})[-.]?(\d{2})[-.]?(\d{2})", s)
     if not m:
         return None
-    raw = m.group(1).replace(",", "").strip()
+    return f"{m.group(1)}.{m.group(2)}.{m.group(3)}"
+
+
+def to_float(value: Any) -> Optional[float]:
+    if value is None or value == "":
+        return None
     try:
-        return float(raw)
-    except ValueError:
+        return float(str(value).replace(",", "").strip())
+    except (TypeError, ValueError):
         return None
 
 
-def update_single_etf(etf: Dict[str, Any], today_str: str) -> Dict[str, Any]:
-    updated = dict(etf)
-    url = etf.get("officialUrl")
-    if not url:
-        return updated
+def ymd_of_date() -> str:
+    kst = dt.timezone(dt.timedelta(hours=9))
+    return dt.datetime.now(kst).strftime("%Y.%m.%d")
 
-    text = fetch_text(url)
-    if not text:
-        return updated
 
-    # 운용사별 대표 패턴 추출 (실패 시 기존 값 유지)
-    ytm = extract_float(r"YTM(?:\(연환산\))?\s*[:：]?\s*([0-9]+\.[0-9]+)\s*%?", text)
-    dur = extract_float(r"듀레이션\s*[:：]?\s*([0-9]+\.[0-9]+)\s*(?:\(년\)|년)?", text)
-    nav = extract_float(r"(?:NAV|기준가)\s*(?:\(원\))?\s*[:：]?\s*([0-9,]+(?:\.[0-9]+)?)", text)
+def get_json(url: str, referer: Optional[str] = None) -> Optional[Any]:
+    headers = {"Accept": "application/json, text/plain, */*"}
+    if referer:
+        headers["Referer"] = referer
+    try:
+        resp = SESSION.get(url, headers=headers, timeout=TIMEOUT)
+        resp.raise_for_status()
+        return resp.json()
+    except Exception as exc:
+        log(f"[WARN] JSON fetch failed for {url}: {exc}")
+        return None
 
-    changed = False
-    if etf["category"] == "mmf":
-        if ytm is not None and 0.5 <= ytm <= 15.0:
-            updated["ytm"] = ytm
-            changed = True
-        if dur is not None and 0.01 <= dur <= 5.0:
-            updated["duration"] = dur
-            changed = True
-    elif etf["code"] == "491610" and ytm is not None and 0.5 <= ytm <= 15.0:
-        updated["ytm"] = ytm
-        changed = True
 
-    if nav is not None and nav >= 1000:
-        updated["nav"] = nav
-        changed = True
+def get_text(url: str) -> Optional[str]:
+    try:
+        resp = SESSION.get(url, timeout=TIMEOUT)
+        resp.raise_for_status()
+        resp.encoding = resp.apparent_encoding or "utf-8"
+        return BeautifulSoup(resp.text, "lxml").get_text(" ", strip=True)
+    except Exception as exc:
+        log(f"[WARN] Fetch failed for {url}: {exc}")
+        return None
 
-    if changed:
-        updated["asOf"] = today_str
-        print(f"[OK] Updated {etf['name']} ({etf['code']}): YTM={updated['ytm']}, Dur={updated['duration']}, NAV={updated['nav']}")
+
+# ------------------------------------------------------- certificate repair
+# 일부 운용사(키움) 서버는 중간 인증서(Intermediate CA)를 전송하지 않아
+# 파이썬 SSL 검증이 실패한다. 브라우저는 AIA 확장으로 중간 인증서를 자동
+# 보완하므로, 같은 방식으로 AIA에서 중간 인증서를 받아 certifi 번들에
+# 덧붙인 뒤 검증을 그대로 수행한다(검증 생략이 아니다).
+
+_VERIFY_BUNDLES: Dict[str, Optional[str]] = {}
+
+
+def _aia_ca_issuers_url(der: bytes) -> Optional[str]:
+    from cryptography import x509
+    from cryptography.x509.oid import AuthorityInformationAccessOID
+
+    cert = x509.load_der_x509_certificate(der)
+    try:
+        aia = cert.extensions.get_extension_for_class(x509.AuthorityInformationAccess).value
+    except x509.ExtensionNotFound:
+        return None
+    for desc in aia:
+        if desc.access_method == AuthorityInformationAccessOID.CA_ISSUERS:
+            location = desc.access_location
+            return getattr(location, "value", None)
+    return None
+
+
+def verify_bundle_for(host: str) -> Optional[str]:
+    """host의 누락된 중간 인증서를 포함한 CA 번들 경로를 돌려준다."""
+    if host in _VERIFY_BUNDLES:
+        return _VERIFY_BUNDLES[host]
+    path: Optional[str] = None
+    try:
+        import certifi
+        from cryptography import x509
+        from cryptography.hazmat.primitives import serialization
+
+        ctx = ssl._create_unverified_context()
+        with socket.create_connection((host, 443), timeout=15) as sock:
+            with ctx.wrap_socket(sock, server_hostname=host) as tls:
+                der = tls.getpeercert(binary_form=True)
+
+        aia_url = _aia_ca_issuers_url(der)
+        if aia_url:
+            resp = requests.get(aia_url, headers=HEADERS, timeout=TIMEOUT)
+            resp.raise_for_status()
+            data = resp.content
+            if b"BEGIN CERTIFICATE" not in data:
+                data = x509.load_der_x509_certificate(data).public_bytes(
+                    serialization.Encoding.PEM
+                )
+            bundle = Path(tempfile.gettempdir()) / f"ca_bundle_{host}.pem"
+            bundle.write_bytes(Path(certifi.where()).read_bytes() + b"\n" + data)
+            path = str(bundle)
+            log(f"[INFO] Built CA bundle for {host} with AIA intermediate: {aia_url}")
+    except Exception as exc:
+        log(f"[WARN] Could not build CA bundle for {host}: {exc}")
+    _VERIFY_BUNDLES[host] = path
+    return path
+
+
+def get_text_with_repair(url: str) -> Optional[str]:
+    """SSL 검증 실패 시 AIA 중간 인증서를 보완해 재시도한다(검증은 유지)."""
+    try:
+        resp = SESSION.get(url, timeout=TIMEOUT)
+        resp.raise_for_status()
+        resp.encoding = resp.apparent_encoding or "utf-8"
+        return BeautifulSoup(resp.text, "lxml").get_text(" ", strip=True)
+    except requests.exceptions.SSLError as exc:
+        host = url.split("//", 1)[-1].split("/", 1)[0].split(":", 1)[0]
+        bundle = verify_bundle_for(host)
+        if not bundle:
+            log(f"[WARN] Fetch failed for {url}: {exc}")
+            return None
+        try:
+            resp = SESSION.get(url, timeout=TIMEOUT, verify=bundle)
+            resp.raise_for_status()
+            resp.encoding = resp.apparent_encoding or "utf-8"
+            log(f"[INFO] SSL chain repaired via AIA intermediate for {host}")
+            return BeautifulSoup(resp.text, "lxml").get_text(" ", strip=True)
+        except Exception as exc2:
+            log(f"[WARN] Fetch failed for {url} (after chain repair): {exc2}")
+            return None
+    except Exception as exc:
+        log(f"[WARN] Fetch failed for {url}: {exc}")
+        return None
+
+
+# ------------------------------------------------------------------ sources
+
+
+def fetch_naver_market() -> Dict[str, Dict[str, Any]]:
+    """네이버 금융 ETF 목록: 현재가·기준가(NAV)·순자산(억원)·3개월 수익률."""
+    url = "https://finance.naver.com/api/sise/etfItemList.nhn"
+    payload = get_json(url, referer="https://finance.naver.com/sise/etf.naver")
+    if not payload:
+        return {}
+    items = payload.get("result", {}).get("etfItemList", [])
+    out: Dict[str, Dict[str, Any]] = {}
+    for item in items:
+        code = str(item.get("itemcode", "")).strip()
+        if not code:
+            continue
+        out[code] = {
+            "price": to_float(item.get("nowVal")),
+            "nav": to_float(item.get("nav")),
+            "ret3m": to_float(item.get("threeMonthEarnRate")),
+            "aum": to_float(item.get("marketSum")),
+            "name": str(item.get("itemname", "")).strip(),
+        }
+    return out
+
+
+def fetch_samsung_ytm() -> Dict[str, Dict[str, Any]]:
+    """삼성자산운용 KODEX 공식 YTM/듀레이션 목록 API (전 종목)."""
+    url = "https://m.samsungfund.com/api/v1/kodex/ytm.do?pageRows=200"
+    payload = get_json(url, referer="https://m.samsungfund.com/etf/product/ytm.do")
+    if not payload:
+        return {}
+    out: Dict[str, Dict[str, Any]] = {}
+    for item in payload.get("ytmList", []) or []:
+        code = str(item.get("stkTicker", "")).strip()
+        ytm = to_float(item.get("ytm"))
+        dur = to_float(item.get("dur"))
+        if not code or (ytm is None and dur is None):
+            continue
+        out[code] = {"ytm": ytm, "duration": dur, "date": dotted(item.get("gijunYMD"))}
+    return out
+
+
+def fetch_ace_ytm(fund_id: str) -> Optional[Dict[str, Any]]:
+    """한국투자 ACE 공식 YTM/듀레이션 API."""
+    base = "https://papi.aceetf.co.kr/api/funds/"
+    data = get_json(base + fund_id + "/ytmcalc", referer="https://www.aceetf.co.kr/")
+    if not data:
+        return None
+    ytm = to_float(data.get("ytm"))
+    dur = to_float(data.get("duration"))
+    if ytm is None and dur is None:
+        return None
+    return {"ytm": ytm, "duration": dur, "date": dotted(data.get("std_DT"))}
+
+
+def parse_hana(text: str) -> Dict[str, Any]:
+    """하나자산운용 1Q ETF 공식 페이지."""
+    out: Dict[str, Any] = {}
+    m = re.search(r"YTM\s*([0-9]{1,2}\.[0-9]{1,2})\s*%", text)
+    if m:
+        out["ytm"] = to_float(m.group(1))
+    m = re.search(r"듀레이션\(연\)\s*([0-9]{1,2}\.[0-9]{1,3})", text)
+    if m:
+        out["duration"] = to_float(m.group(1))
+    m = re.search(r"기준일\s*[:：]\s*(\d{4}\.\d{2}\.\d{2})", text)
+    if m:
+        out["date"] = m.group(1)
+    m = re.search(
+        r"기준가\s*\(전일대비\)[^\d+\-]{0,10}[+\-]?[\d,.]+\s*\([^)]*\)\s*([\d,]+(?:\.\d+)?)\s*원",
+        text,
+    )
+    if m:
+        out["nav"] = to_float(m.group(1))
+    return out
+
+
+def parse_kiwoom(text: str) -> Dict[str, Any]:
+    """키움투자자산운용 KIWOOM ETF 공식 페이지."""
+    out: Dict[str, Any] = {}
+    m = re.search(r"YTM\(%\)\s*([0-9]{1,2}\.[0-9]{1,3})", text)
+    if m:
+        out["ytm"] = to_float(m.group(1))
     else:
-        print(f"[KEEP] Preserved previous verified values for {etf['name']} ({etf['code']})")
+        # CD합성형은 YTM 대신 참고금리(CD 91일)를 고시한다.
+        m = re.search(r"CD금리\(91일\)\s*([0-9]{1,2}(?:\.[0-9]{1,3})?)\s*%", text)
+        if m:
+            out["ytm"] = to_float(m.group(1))
+    m = re.search(r"Duration\(년\)\s*([0-9]{1,2}\.[0-9]{1,3})", text)
+    if m:
+        out["duration"] = to_float(m.group(1))
+    m = re.search(r"Duration\s*&\s*YTM\s*\((\d{4}\.\d{2}\.\d{2})\s*기준\)", text)
+    if m:
+        out["date"] = m.group(1)
+    else:
+        m = re.search(r"(\d{4}\.\d{2}\.\d{2})\s*기준", text)
+        if m:
+            out["date"] = m.group(1)
+    m = re.search(r"기준가\s*([\d,]+\.\d+)\s*원", text)
+    if m:
+        out["nav"] = to_float(m.group(1))
+    return out
 
-    return updated
+
+def parse_tiger(text: str) -> Dict[str, Any]:
+    """미래에셋 TIGER ETF 공식 페이지."""
+    out: Dict[str, Any] = {}
+    m = re.search(r"YTM\(연환산\)\s*[:：]\s*([0-9]{1,2}\.[0-9]{1,3})", text)
+    if m:
+        out["ytm"] = to_float(m.group(1))
+    m = re.search(r"듀레이션\s*[:：]\s*([0-9]{1,2}\.[0-9]{1,3})", text)
+    if m:
+        out["duration"] = to_float(m.group(1))
+    m = re.search(r"기준일자\s*[:：]\s*(\d{4}[-.]\d{2}[-.]\d{2})", text)
+    if m:
+        out["date"] = dotted(m.group(1))
+    m = re.search(r"기준가격\(NAV\)\s*([\d,]+(?:\.\d+)?)", text)
+    if m:
+        out["nav"] = to_float(m.group(1))
+    return out
 
 
-def update_kofr(rates: Dict[str, Any], today_str: str) -> Dict[str, Any]:
-    updated = dict(rates)
-    text = fetch_text("https://www.kofr.kr/rate/rate.jsp")
+TIGER_PRIMARY = "https://investments.miraeasset.com{path}"
+TIGER_ALT = "https://www.tigeretf.com{path}"
+
+
+def resolve_official(
+    etf: Dict[str, Any],
+    samsung: Dict[str, Dict[str, Any]],
+    naver: Dict[str, Dict[str, Any]],
+) -> Optional[Dict[str, Any]]:
+    """종목별 공식 YTM·듀레이션 출처를 찾아 반환한다."""
+    code = etf["code"]
+    issuer = etf.get("issuer") or ""
+    url = etf.get("officialUrl")
+
+    # 삼성 KODEX: 공식 API 한 번으로 전 종목 커버
+    if "삼성" in issuer:
+        data = samsung.get(code)
+        if data:
+            return data
+
+    # 한국투자 ACE: 공식 API
+    if "한국투자" in issuer:
+        m = re.search(r"/fund/([A-Z0-9]+)", url or "")
+        if m:
+            data = fetch_ace_ytm(m.group(1))
+            if data:
+                return data
+        return None
+
+    if not url:
+        return None
+
+    # 1Q(하나)
+    if "하나자산운용" in issuer:
+        text = get_text_with_repair(url)
+        return parse_hana(text) if text else None
+
+    # 키움
+    if "키움" in issuer:
+        text = get_text_with_repair(url)
+        return parse_kiwoom(text) if text else None
+
+    # 미래에셋 TIGER: 공식 도메인 → 대체 도메인 순으로 시도
+    if "미래에셋" in issuer:
+        path = re.sub(r"^https?://[^/]+", "", url)
+        alt_path = re.sub(r"^/tigeretf", "", path)
+        for template, candidate in ((TIGER_PRIMARY, path), (TIGER_ALT, alt_path)):
+            text = get_text_with_repair(template.format(path=candidate))
+            if text:
+                parsed = parse_tiger(text)
+                if parsed.get("ytm") is not None or parsed.get("duration") is not None:
+                    return parsed
+        return None
+
+    # 그 외 운용사: 공식 페이지 텍스트에서 일반 패턴으로 시도
+    text = get_text_with_repair(url)
     if not text:
-        return updated
-    val = extract_float(r"KOFR\s*(?:금리)?\s*[:：]?\s*([0-9]+\.[0-9]{2,3})\s*%?", text)
-    if val is not None and 0.5 <= val <= 10.0:
-        updated["kofr"] = val
-        updated["kofrDate"] = today_str
-        print(f"[OK] Updated KOFR: {val}%")
+        return None
+    out: Dict[str, Any] = {}
+    m = re.search(r"YTM\s*(?:\(연환산\))?\s*[:：]?\s*([0-9]{1,2}\.[0-9]{1,3})\s*%", text)
+    if m:
+        out["ytm"] = to_float(m.group(1))
+    m = re.search(r"(?:듀레이션|Duration)[^0-9]{0,12}([0-9]{1,2}\.[0-9]{1,3})", text)
+    if m:
+        out["duration"] = to_float(m.group(1))
+    m = re.search(r"기준일\s*[:：]?\s*(\d{4}[-.]\d{2}[-.]\d{2})", text)
+    if m:
+        out["date"] = dotted(m.group(1))
+    return out or None
+
+
+# ------------------------------------------------------------------- update
+
+
+def update_single_etf(
+    etf: Dict[str, Any],
+    samsung: Dict[str, Dict[str, Any]],
+    naver: Dict[str, Dict[str, Any]],
+) -> Dict[str, Any]:
+    updated = dict(etf)
+    official = resolve_official(etf, samsung, naver)
+
+    notes: List[str] = []
+    if official:
+        ytm = official.get("ytm")
+        dur = official.get("duration")
+        changed = False
+
+        if ytm is not None and 0.5 <= ytm <= 15.0:
+            if etf.get("ytm") is None or abs(float(etf["ytm"]) - ytm) >= 0.0005:
+                updated["ytm"] = round(ytm, 3)
+                changed = True
+        if dur is not None and 0.001 <= dur <= 30.0:
+            if etf.get("duration") is None or abs(float(etf["duration"]) - dur) >= 0.0005:
+                updated["duration"] = round(dur, 3)
+                if etf.get("category") == "mmf":
+                    updated["durationNote"] = "공식"
+                elif (etf.get("durationNote") or "").startswith(("합성", "미확인")):
+                    updated["durationNote"] = "공식"
+                changed = True
+
+        source_date = official.get("date")
+        if source_date:
+            # 출처가 고시한 기준일을 그대로 쓴다(오늘 날짜로 덮어쓰지 않음)
+            updated["asOf"] = source_date
+        if changed:
+            notes.append(
+                f"YTM={updated.get('ytm')}, Dur={updated.get('duration')}, 기준일={updated.get('asOf')}"
+            )
+        else:
+            notes.append(f"변동 없음(기준일 {updated.get('asOf')} 유지)")
+    else:
+        notes.append("공식 출처 미확인 → 기존 값 보존")
+
+    market = naver.get(etf["code"])
+    if market:
+        if market.get("price"):
+            updated["price"] = int(round(market["price"]))
+        if market.get("ret3m") is not None:
+            updated["ret3m"] = round(market["ret3m"], 2)
+        if market.get("aum"):
+            updated["aum"] = int(round(market["aum"]))
+        official_nav = official.get("nav") if official else None
+        nav = market.get("nav") or official_nav
+        if nav:
+            updated["nav"] = round(float(nav), 2)
+        notes.append("시세/순자산 갱신")
+    elif official and official.get("nav"):
+        updated["nav"] = round(float(official["nav"]), 2)
+
+    log(f"[{'OK' if market or (official and official.get('ytm')) else 'KEEP'}] "
+        f"{etf['name']} ({etf['code']}): " + " · ".join(notes))
     return updated
+
+
+def update_rates(rates: Dict[str, Any]) -> Dict[str, Any]:
+    updated = update_kofr(rates)
+    updated = update_cd91(updated)
+    return updated
+
+
+def update_cd91(rates: Dict[str, Any]) -> Dict[str, Any]:
+    """CD 91일물 금리(금융투자협회 고시, 한국경제 데이터센터 게시본)."""
+    updated = dict(rates)
+    try:
+        text = get_text("https://datacenter.hankyung.com/rates-bonds")
+        if not text:
+            return updated
+        m = re.search(
+            r"CD91일물\s+CD91\s+([0-9]+\.[0-9]+)\s+([-+]?[0-9.]+)\s+[-+0-9.%]+\s+[0-9.]+\s+[0-9.]+\s+[0-9.]+\s+(\d{4}\.\d{2}\.\d{2})",
+            text,
+        )
+        if not m:
+            log("[WARN] CD91 row not found on source page")
+            return updated
+        value = to_float(m.group(1))
+        if value is None or not (0.1 <= value <= 10.0):
+            return updated
+        updated["cd91"] = round(value, 2)
+        updated["cd91Change"] = round(to_float(m.group(2)) or 0.0, 2)
+        updated["cd91Date"] = m.group(3)
+        log(f"[OK] CD91 {updated['cd91']}% (기준일 {updated['cd91Date']}, 전일비 {updated['cd91Change']})")
+    except Exception as exc:
+        log(f"[WARN] CD91 fetch failed: {exc}")
+    return updated
+KOFR_URL = "https://www.kofr.kr/websquare/engine/proworks/callServletService.jsp"
+KOFR_TASK = "ksd.rfr.user.rate.process.RatePTask"
+KOFR_PAGE = "https://www.kofr.kr/rate/rate.jsp"
+
+
+def _xml_attr(xml: str, tag: str) -> Optional[str]:
+    m = re.search(rf'<{tag}\s+value="([^"]*)"', xml)
+    return m.group(1).strip() if m else None
+
+
+def update_kofr(rates: Dict[str, Any]) -> Dict[str, Any]:
+    updated = dict(rates)
+    try:
+        SESSION.get(KOFR_PAGE, timeout=TIMEOUT)
+        body = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            f'<request action="getLastRateList1" task="{KOFR_TASK}">'
+            '<reqParam><LANG value="01"/></reqParam></request>'
+        )
+        resp = SESSION.post(
+            KOFR_URL,
+            data=body.encode("utf-8"),
+            headers={"Content-Type": "application/xml; charset=UTF-8", "Referer": KOFR_PAGE},
+            timeout=TIMEOUT,
+        )
+        resp.raise_for_status()
+        xml = resp.text
+        rate = to_float(_xml_attr(xml, "RFR_PUBN_MR"))
+        std_dt = _xml_attr(xml, "PUBN_MR_STD_DT")
+        if rate is None or not (0.5 <= rate <= 10.0):
+            raise ValueError("KOFR value not found in response")
+        updated["kofr"] = round(rate, 3)
+        updated["kofrDate"] = dotted(std_dt) or updated.get("kofrDate")
+        for key, tag in (
+            ("kofrAvg5", "D5_AVG_MR"),
+            ("kofrAvg30", "D30_AVG_MR"),
+            ("kofrAvg90", "D90_AVG_MR"),
+            ("kofrAvg180", "D180_AVG_MR"),
+            ("kofrIndex", "RFR_INDEX"),
+            ("kofrChange", "RFR_PUBN_MR_CHANGE_VAL"),
+        ):
+            val = to_float(_xml_attr(xml, tag))
+            if val is not None:
+                updated[key] = round(val, 5) if key == "kofrIndex" else round(val, 3)
+        updated["kofrProvisional"] = _xml_attr(xml, "FIX_RATE_YN") == "0"
+        log(f"[OK] KOFR {updated['kofr']}% (기준일 {updated.get('kofrDate')}, "
+            f"30일 평균 {updated.get('kofrAvg30')}%)")
+        return updated
+    except Exception as exc:
+        log(f"[WARN] KOFR official fetch failed: {exc}")
+
+    # 대체 경로: 한국은행 ECOS 시장금리(일별)를 그대로 게시하는 레이트티커
+    try:
+        html = SESSION.get("https://rateticker.kr/item/KR-KOFR", timeout=TIMEOUT).text
+        m = re.search(r"KOFR\(한국 무위험 지표금리\)는 연 ([0-9]+\.[0-9]+)%입니다\((\d{4})년 (\d{1,2})월 (\d{1,2})일 기준\)", html)
+        if not m:
+            m = re.search(r"KOFR는 연 ([0-9]+\.[0-9]+)%입니다\((\d{4})년 (\d{1,2})월 (\d{1,2})일 기준\)", html)
+        if m:
+            updated["kofr"] = round(float(m.group(1)), 3)
+            updated["kofrDate"] = f"{m.group(2)}.{int(m.group(3)):02d}.{int(m.group(4)):02d}"
+            log(f"[OK] KOFR {updated['kofr']}% via rateticker (기준일 {updated['kofrDate']})")
+            return updated
+        log("[WARN] KOFR fallback source produced no value")
+    except Exception as exc:
+        log(f"[WARN] KOFR fallback fetch failed: {exc}")
+    return updated
+
+
+# ------------------------------------------------- embedded snapshot sync
+
+INITIAL_BLOCK_RE = re.compile(
+    r"/\* BEGIN_GENERATED_INITIAL \*/\n(.*?)\n\s*/\* END_GENERATED_INITIAL \*/", re.S
+)
+
+
+def sync_embedded_initial(data: Dict[str, Any]) -> None:
+    """index.html 내장 스냅샷(INITIAL_RATES/INITIAL_ETFS)을 JSON과 일치시킨다."""
+    if not INDEX_HTML_PATH.exists():
+        return
+    html = INDEX_HTML_PATH.read_text(encoding="utf-8")
+    block = (
+        "/* BEGIN_GENERATED_INITIAL */\n"
+        "    const INITIAL_RATES = "
+        + json.dumps(data.get("rates", {}), ensure_ascii=False, indent=2)
+        + ";\n\n"
+        + "    const INITIAL_ETFS = "
+        + json.dumps(data.get("etfs", []), ensure_ascii=False, indent=2)
+        + ";\n    /* END_GENERATED_INITIAL */"
+    )
+    new_html, count = INITIAL_BLOCK_RE.subn(lambda _m: block, html)
+    if count == 0:
+        log("[WARN] index.html generated-initial markers not found; skipped sync")
+        return
+    if new_html != html:
+        INDEX_HTML_PATH.write_text(new_html, encoding="utf-8")
+        log("[OK] index.html 내장 스냅샷(INITIAL_ETFS/INITIAL_RATES) 동기화")
+
+
+# --------------------------------------------------------------------- main
 
 
 def main() -> None:
@@ -104,18 +571,27 @@ def main() -> None:
         raise FileNotFoundError(f"Missing snapshot file: {SNAPSHOT_PATH}")
 
     data = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
-    kst = dt.timezone(dt.timedelta(hours=9))
-    today_str = dt.datetime.now(kst).strftime("%Y.%m.%d")
+    today_str = ymd_of_date()
 
-    data["rates"] = update_kofr(data.get("rates", {}), today_str)
-    data["etfs"] = [update_single_etf(item, today_str) for item in data.get("etfs", [])]
+    samsung = fetch_samsung_ytm()
+    naver = fetch_naver_market()
+    log(f"[INFO] sources: samsung={len(samsung)}건, naver={len(naver)}건")
+
+    data["rates"] = update_rates(data.get("rates", {}))
+    data["etfs"] = [update_single_etf(item, samsung, naver) for item in data.get("etfs", [])]
     data["updatedAt"] = today_str
 
     tmp_path = SNAPSHOT_PATH.with_suffix(".json.tmp")
-    tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     tmp_path.replace(SNAPSHOT_PATH)
-    print(f"[DONE] Saved snapshot for {today_str} ({len(data['etfs'])} ETFs)")
+    log(f"[DONE] Saved snapshot for {today_str} ({len(data['etfs'])} ETFs)")
+
+    sync_embedded_initial(data)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as exc:  # 네트워크가 전부 막혀도 기존 스냅샷은 그대로 둔다
+        log(f"[ERROR] {exc}")
+        sys.exit(1)
