@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>국내 상장 만기매칭형 채권 ETF 전체 비교 보드</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .table-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .row-highlight { background-color: #eef2ff !important; outline: 1px solid #818cf8; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <nav class="border-b border-slate-200 bg-slate-900 text-white">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-6">
+      <span class="text-xs font-bold tracking-tight text-slate-200">KR 채권·파킹 ETF 통합 보드</span>
+      <div class="inline-flex items-center gap-1 rounded-lg bg-slate-800 p-0.5 text-xs font-semibold">
+        <a href="./index.html" class="rounded-md px-3 py-1 transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">머니마켓 · CD금리 (12종)</a>
+        <a href="./bonds.html" class="rounded-md px-3 py-1 transition-colors bg-teal-600 text-white shadow-xs">만기매칭형 채권 (18종)</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg">
+    <i data-lucide="check-circle-2" class="h-4 w-4 text-emerald-400"></i>
+    <span id="toastMessage">저장되었습니다.</span>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
+          <i data-lucide="calendar-clock" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">국내 만기매칭형 채권 ETF 전체 비교 보드</h1>
+            <span id="headerCountBadge" class="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700 ring-1 ring-inset ring-teal-600/20">
+              <span class="h-1.5 w-1.5 rounded-full bg-teal-500"></span>
+              상장 유지 전종목 18종
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">26·27·28·29년 및 32년+ 장기 국고채 포함 · 기준일 <span id="snapshotDateLabel" class="font-medium text-slate-700">2026.11.30</span></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="openEditModalBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50">
+          <i data-lucide="sliders-horizontal" class="h-3.5 w-3.5 text-teal-600"></i>
+          <span>YTM · 데이터 수정</span>
+        </button>
+        <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-teal-700">
+          <i data-lucide="download" class="h-3.5 w-3.5"></i>
+          <span>CSV 내보내기</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <!-- 2026-12 Imminent Maturity Notice -->
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900">
+      <div class="flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="h-4 w-4 shrink-0 text-amber-600"></i>
+        <span><strong>2026년 12월 만기 5종 만기 임박:</strong> 26-12 시리즈는 <strong>2026.12.08~12.14</strong> 순차 상장폐지 및 해지상환 예정입니다. 자동 갱신 스크립트 연동 시 상장폐지 종목은 자동 제외되고 신규 상장 종목은 자동 추가됩니다.</span>
+      </div>
+      <button id="filter2027Btn" type="button" class="shrink-0 rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-700">27년 만기만 보기</button>
+    </div>
+
+    <!-- Top KPI Strip -->
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">상장 유지 전종목</span>
+          <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">5개 유형</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiTotalCount" class="tabular-nums text-2xl font-bold text-slate-900">18종</span>
+          <span class="text-xs font-medium text-slate-500">순자산 <strong id="kpiTotalAum" class="tabular-nums text-slate-800">-</strong></span>
+        </div>
+        <p id="kpiBreakdown" class="mt-1.5 text-xs text-slate-500">26년 5 · 27년 7 · 28~29년 3 · 32년+ 3</p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">확인된 최고 공식 YTM</span>
+          <span id="kpiYtmCountBadge" class="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">10종 확인</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiTopYtm" class="tabular-nums text-2xl font-bold text-indigo-600">-</span>
+          <span id="kpiTopYtmDur" class="rounded bg-indigo-50 px-1.5 py-0.5 text-xs font-semibold text-indigo-700">-</span>
+        </div>
+        <p id="kpiTopYtmName" class="mt-1.5 truncate text-xs font-medium text-slate-600">-</p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">장기 국고채 최고 YTM</span>
+          <span class="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700">국고채 3종</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiTopGovYtm" class="tabular-nums text-2xl font-bold text-rose-600">-</span>
+          <span id="kpiTopGovDur" class="rounded bg-rose-50 px-1.5 py-0.5 text-xs font-semibold text-rose-700">-</span>
+        </div>
+        <p id="kpiTopGovName" class="mt-1.5 truncate text-xs font-medium text-slate-600">-</p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">최저 총보수 / TER</span>
+          <span class="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-700">비용 효율</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiMinFee" class="tabular-nums text-2xl font-bold text-slate-900">-</span>
+          <span class="text-xs font-medium text-slate-500">총보수 기준</span>
+        </div>
+        <p id="kpiMinFeeName" class="mt-1.5 truncate text-xs font-medium text-slate-600">-</p>
+      </div>
+    </section>
+
+    <!-- Visual Analytics Grid -->
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Scatter Chart: YTM vs Duration -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-6">
+        <div class="mb-4 flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">만기별 YTM vs 듀레이션 커브</h2>
+            <p class="mt-0.5 text-xs text-slate-500">중단기(0~4년)와 장기 국고채(최대 17년) 범위를 전환해 확인하세요.</p>
+          </div>
+          <div id="scatterRangeToggle" class="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-semibold">
+            <button type="button" data-range="short" class="range-btn rounded-md bg-white px-2.5 py-1 text-teal-700 shadow-xs">중단기 (0~4년)</button>
+            <button type="button" data-range="all" class="range-btn rounded-md px-2.5 py-1 text-slate-600 hover:text-slate-900">전체 (국고채 포함)</button>
+          </div>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="scatterChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Bar Chart: Metric Comparison -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">필터 연동 지표 비교</h2>
+            <p id="barChartSubtitle" class="mt-0.5 text-xs text-slate-500">현재 선택된 만기·유형 종목 기준 비교</p>
+          </div>
+          <div id="barMetricTabs" class="inline-flex flex-wrap rounded-lg bg-slate-100 p-1 text-xs font-semibold">
+            <button type="button" data-metric="ytm" class="bar-tab rounded-md bg-white px-2 py-1 text-teal-700 shadow-sm">YTM</button>
+            <button type="button" data-metric="duration" class="bar-tab rounded-md px-2 py-1 text-slate-600 hover:text-slate-900">듀레이션</button>
+            <button type="button" data-metric="ret1y" class="bar-tab rounded-md px-2 py-1 text-slate-600 hover:text-slate-900">1년</button>
+            <button type="button" data-metric="ret1m" class="bar-tab rounded-md px-2 py-1 text-slate-600 hover:text-slate-900">1개월</button>
+            <button type="button" data-metric="aum" class="bar-tab rounded-md px-2 py-1 text-slate-600 hover:text-slate-900">순자산</button>
+            <button type="button" data-metric="fee" class="bar-tab rounded-md px-2 py-1 text-slate-600 hover:text-slate-900">총보수</button>
+          </div>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Filterable & Groupable Table -->
+    <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="space-y-3 border-b border-slate-200 p-4 sm:px-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Maturity Bucket Tabs -->
+          <div id="maturityTabs" class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+            <button type="button" data-bucket="all" class="mat-tab rounded-lg bg-white px-3 py-1.5 text-teal-700 shadow-sm">전체 <span id="cntAll" class="ml-1 text-slate-400">18</span></button>
+            <button type="button" data-bucket="2026" class="mat-tab rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900">2026년 <span id="cnt2026" class="ml-1 text-slate-400">5</span></button>
+            <button type="button" data-bucket="2027" class="mat-tab rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900">2027년 <span id="cnt2027" class="ml-1 text-slate-400">7</span></button>
+            <button type="button" data-bucket="2028-2029" class="mat-tab rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900">2028~29년 <span id="cnt2829" class="ml-1 text-slate-400">3</span></button>
+            <button type="button" data-bucket="2030+" class="mat-tab rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900">2030년+ 장기 <span id="cnt30p" class="ml-1 text-slate-400">3</span></button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="viewModeToggle" class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold">
+              <button type="button" data-view="grouped" class="view-btn rounded-md bg-white px-2.5 py-1 text-slate-900 shadow-xs">만기별 그룹</button>
+              <button type="button" data-view="flat" class="view-btn rounded-md px-2.5 py-1 text-slate-500 hover:text-slate-900">통합 정렬</button>
+            </div>
+            <div class="relative w-52">
+              <i data-lucide="search" class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"></i>
+              <input id="searchInput" type="text" placeholder="종목명, 코드, 운용사..." class="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Bond Type & Credit Rating Chips -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div id="bondTypeChips" class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="mr-1 text-[11px] font-semibold text-slate-400">채권 유형</span>
+            <button type="button" data-type="all" class="type-chip rounded-full bg-slate-900 px-3 py-1 font-semibold text-white">전체</button>
+            <button type="button" data-type="회사채" class="type-chip rounded-full bg-slate-100 px-3 py-1 font-medium text-slate-700 hover:bg-slate-200">회사채</button>
+            <button type="button" data-type="국고채" class="type-chip rounded-full bg-slate-100 px-3 py-1 font-medium text-slate-700 hover:bg-slate-200">국고채</button>
+            <button type="button" data-type="금융채" class="type-chip rounded-full bg-slate-100 px-3 py-1 font-medium text-slate-700 hover:bg-slate-200">금융채</button>
+            <button type="button" data-type="은행채" class="type-chip rounded-full bg-slate-100 px-3 py-1 font-medium text-slate-700 hover:bg-slate-200">은행채</button>
+            <button type="button" data-type="특수채" class="type-chip rounded-full bg-slate-100 px-3 py-1 font-medium text-slate-700 hover:bg-slate-200">특수채</button>
+          </div>
+
+          <div class="flex items-center gap-2 text-xs">
+            <label for="ratingSelect" class="text-[11px] font-semibold text-slate-400">신용등급</label>
+            <select id="ratingSelect" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 focus:border-teal-500 focus:outline-none">
+              <option value="all">전체 등급</option>
+              <option value="국고채(무위험)">국고채(무위험)</option>
+              <option value="AAA이상">AAA이상</option>
+              <option value="AA+이상">AA+이상</option>
+              <option value="AA-이상">AA-이상</option>
+              <option value="A+이상">A+이상</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-scroll overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+          <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="cursor-pointer whitespace-nowrap px-4 py-3 hover:text-slate-900" data-sort="name">종목명 / 코드 <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-center hover:text-slate-900" data-sort="maturityDate">만기 시점 <span class="sort-icon"></span></th>
+              <th class="whitespace-nowrap px-3 py-3 text-center">유형 / 등급</th>
+              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ytm">공식 YTM(%) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="duration">듀레이션(년) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="price">현재가(원) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret1m">1개월(%) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret3m">3개월(%) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret1y">1년(%) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="aum">순자산(억원) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="fee">총보수 / TER <span class="sort-icon"></span></th>
+              <th class="whitespace-nowrap px-4 py-3 text-center">출처</th>
+            </tr>
+          </thead>
+          <tbody id="bondTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+        </table>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[11px] text-slate-500">
+        <span>* 만기자동연장(롤오버)형은 제외하고 고정 만기매칭형 전 종목 18종을 수록했습니다. 동적 렌더링으로 미노출된 일부 YTM은 `—`로 표시되며 직접 입력할 수 있습니다.</span>
+        <span id="visibleRowCount" class="font-semibold text-slate-700">18종 표시 중</span>
+      </div>
+    </section>
+
+    <!-- Hold-to-Maturity Simulator -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">만기 보유 예상 수익 시뮬레이터 (YTM 확인 종목 기준)</h2>
+          <p class="mt-0.5 text-xs text-slate-500">오늘(2026.11.30) 매수해 만기까지 보유 시 `(공식 YTM - 보수) × 잔존기간` 단순 추정 세후 수익을 비교합니다.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="flex items-center gap-2 text-xs font-medium text-slate-700">
+            <span>투자금액</span>
+            <div class="relative">
+              <input id="simAmountInput" type="number" min="100" max="1000000" step="100" value="5000" class="tabular-nums w-28 rounded-lg border border-slate-200 px-2.5 py-1.5 pr-9 text-right text-xs font-semibold text-slate-900 focus:border-teal-500 focus:outline-none" />
+              <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">만원</span>
+            </div>
+          </label>
+          <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700">
+            <input id="simTaxToggle" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-teal-600 focus:ring-teal-500" />
+            <span>비과세/연금·ISA (15.4% 면제)</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="simulatorGrid" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+  </main>
+
+  <!-- Inline Edit & JSON Modal -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+    <div class="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">YTM · 듀레이션 · 현재가 직접 수정 및 JSON 관리</h3>
+          <p class="mt-0.5 text-xs text-slate-500">미확인(`—`) 종목의 YTM·듀레이션을 입력하거나 JSON 스냅샷을 불러와 반영할 수 있습니다.</p>
+        </div>
+        <button id="closeEditModalBtn" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 space-y-4 overflow-y-auto p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-700">
+              <i data-lucide="upload" class="h-3.5 w-3.5"></i>
+              <span>JSON 불러오기</span>
+              <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+            </label>
+            <button id="exportJsonBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+              <i data-lucide="file-json" class="h-3.5 w-3.5 text-teal-600"></i>
+              <span>JSON 저장</span>
+            </button>
+          </div>
+          <button id="resetSnapshotBtn" type="button" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50">
+            <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+            <span>초기 데이터 복원</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="min-w-full divide-y divide-slate-200 text-xs">
+            <thead class="bg-slate-50 text-[11px] font-semibold text-slate-500">
+              <tr>
+                <th class="px-3 py-2 text-left">종목명</th>
+                <th class="px-3 py-2 text-center">만기</th>
+                <th class="px-3 py-2 text-right">공식 YTM (%)</th>
+                <th class="px-3 py-2 text-right">듀레이션 (년)</th>
+                <th class="px-3 py-2 text-right">현재가 (원)</th>
+              </tr>
+            </thead>
+            <tbody id="editTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
+        <button id="cancelModalBtn" type="button" class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">닫기</button>
+        <button id="saveEditsBtn" type="button" class="rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700">변경사항 적용</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BASE_DATE = new Date('2026-11-30T00:00:00+09:00');
+    const STORAGE_KEY = 'kr_maturity_bond_etf_board_v2';
+
+    const INITIAL_BONDS = [
+      // 2026년 만기 (5종)
+      {
+        code: '473290', name: 'KODEX 26-12 회사채(AA-이상)액티브', issuer: '삼성자산운용',
+        maturityYear: 2026, maturityLabel: '2026.12.14', maturityDate: '2026-12-14',
+        bondType: '회사채', rating: 'AA-이상',
+        price: 10965, ret1m: 0.32, ret3m: 0.83, ret1y: 2.66, aum: 1873.00, fee: 0.0900, ter: 0.1000,
+        ytm: 3.10, ytmNote: '26.02 리포트', duration: 1.00, durNote: '26.02 리포트',
+        officialUrl: 'https://www.samsungfund.com/etf/product/view.do?id=2ETFL8', funUrl: null
+      },
+      {
+        code: '488980', name: 'SOL 26-12 회사채(AA-이상)액티브', issuer: '신한자산운용',
+        maturityYear: 2026, maturityLabel: '2026.12.10', maturityDate: '2026-12-10',
+        bondType: '회사채', rating: 'AA-이상',
+        price: 52530, ret1m: 0.29, ret3m: 0.84, ret1y: 3.06, aum: 1073.71, fee: 0.0500, ter: 0.0700,
+        ytm: 3.45, ytmNote: '26.11.20 공식', duration: 0.11, durNote: '26.11 공식',
+        officialUrl: 'https://www.soletf.co.kr/ko/fund/etf/211065', funUrl: 'https://www.funetf.co.kr/product/etf/view/KR7488980004'
+      },
+      {
+        code: '0117L0', name: 'KODEX 26-12 금융채(AA-이상)액티브', issuer: '삼성자산운용',
+        maturityYear: 2026, maturityLabel: '2026.12.10', maturityDate: '2026-12-10',
+        bondType: '금융채', rating: 'AA-이상',
+        price: 10230, ret1m: 0.29, ret3m: 0.81, ret1y: 2.92, aum: 4190.69, fee: 0.0900, ter: 0.1000,
+        ytm: null, ytmNote: '미확인', duration: null, durNote: '미확인',
+        officialUrl: 'https://www.samsungfund.com/etf/product/view.do?id=2ETFS7', funUrl: null
+      },
+      {
+        code: '0000Y0', name: 'HK 26-12 회사채(AA-이상)액티브', issuer: '흥국자산운용',
+        maturityYear: 2026, maturityLabel: '2026.12 예정', maturityDate: '2026-12-15',
+        bondType: '회사채', rating: 'AA-이상',
+        price: 102620, ret1m: 0.29, ret3m: 0.81, ret1y: 2.85, aum: 1241.80, fee: 0.0650, ter: 0.0800,
+        ytm: null, ytmNote: '미확인', duration: 0.16, durNote: 'FunETF 26.09',
+        officialUrl: null, funUrl: 'https://www.funetf.co.kr/product/etf/view/KR70000Y0004'
+      },
+      {
+        code: '0123S0', name: 'HANARO 26-12 은행채(AA+이상)액티브', issuer: 'NH-Amundi자산운용',
+        maturityYear: 2026, maturityLabel: '2026.12.11', maturityDate: '2026-12-11',
+        bondType: '은행채', rating: 'AA+이상',
+        price: 10260, ret1m: 0.28, ret3m: 0.80, ret1y: null, aum: 631.28, fee: 0.0200, ter: 0.0400,
+        ytm: null, ytmNote: '편입물 3.45~3.51%', duration: 0.33, durNote: 'FunETF 26.08',
+        officialUrl: 'https://www.hanaroetf.com/fund/BB6BC368BE7143F3', funUrl: 'https://www.funetf.co.kr/product/etf/view/KR70123S0004'
+      },
+
+      // 2027년 만기 (7종)
+      {
+        code: '480260', name: 'TIGER 27-04회사채(A+이상)액티브', issuer: '미래에셋자산운용',
+        maturityYear: 2027, maturityLabel: '2027.04.23', maturityDate: '2027-04-23',
+        bondType: '회사채', rating: 'A+이상',
+        price: 52365, ret1m: 0.37, ret3m: 0.84, ret1y: 2.40, aum: 3744.06, fee: 0.1000, ter: 0.1100,
+        ytm: 4.06, ytmNote: '26.11.27 공식', duration: 0.44, durNote: '26.11 공식',
+        officialUrl: 'https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7480260009', funUrl: null
+      },
+      {
+        code: '0091M0', name: 'HANARO 27-06 회사채(AA-이상)액티브', issuer: 'NH-Amundi자산운용',
+        maturityYear: 2027, maturityLabel: '2027.06.22', maturityDate: '2027-06-22',
+        bondType: '회사채', rating: 'AA-이상',
+        price: 10150, ret1m: 0.47, ret3m: 0.96, ret1y: 2.59, aum: 1306.68, fee: 0.0200, ter: 0.0400,
+        ytm: null, ytmNote: '편입물 4.06~4.31%', duration: 0.73, durNote: 'FunETF 26.09',
+        officialUrl: 'https://www.hanaroetf.com/fund/B3434986E5DB4480', funUrl: 'https://www.funetf.co.kr/product/etf/view/KR70091M0008'
+      },
+      {
+        code: '0269M0', name: 'RISE 27-11 회사채(AA-이상)액티브', issuer: 'KB자산운용',
+        maturityYear: 2027, maturityLabel: '2027.11.29', maturityDate: '2027-11-29',
+        bondType: '회사채', rating: 'AA-이상',
+        price: 50065, ret1m: null, ret3m: null, ret1y: null, aum: 1201.38, fee: 0.0500, ter: 0.0000,
+        ytm: null, ytmNote: '26.11 신규상장', duration: null, durNote: '미확인',
+        officialUrl: 'https://kbthink.com/securities-view.html?docId=20261117094952167K', funUrl: null
+      },
+      {
+        code: '0092C0', name: 'SOL 27-12 회사채(AA-이상)액티브', issuer: '신한자산운용',
+        maturityYear: 2027, maturityLabel: '2027.12.10', maturityDate: '2027-12-10',
+        bondType: '회사채', rating: 'AA-이상',
+        price: 50775, ret1m: 0.46, ret3m: 0.96, ret1y: 2.61, aum: 2199.63, fee: 0.0500, ter: 0.0700,
+        ytm: 4.51, ytmNote: '26.11.25 공식', duration: 1.12, durNote: '26.11 공식',
+        officialUrl: 'https://www.soletf.co.kr/ko/fund/etf/211095', funUrl: null
+      },
+      {
+        code: '0007F0', name: 'KODEX 27-12 회사채(AA-이상)액티브', issuer: '삼성자산운용',
+        maturityYear: 2027, maturityLabel: '2027.12 예정', maturityDate: '2027-12-15',
+        bondType: '회사채', rating: 'AA-이상',
+        price: 10280, ret1m: 0.44, ret3m: 0.93, ret1y: 2.25, aum: 8447.78, fee: 0.0900, ter: 0.1100,
+        ytm: 4.17, ytmNote: '26.10 리포트', duration: 1.15, durNote: '26.10 리포트',
+        officialUrl: 'https://www.samsungfund.com/etf/product/view.do?id=2ETFP7', funUrl: null
+      },
+      {
+        code: '0254C0', name: 'KODEX 27-12 금융채(AA-이상)액티브', issuer: '삼성자산운용',
+        maturityYear: 2027, maturityLabel: '2027.12 예정', maturityDate: '2027-12-15',
+        bondType: '금융채', rating: 'AA-이상',
+        price: 100530, ret1m: 0.38, ret3m: null, ret1y: null, aum: 7117.59, fee: 0.0900, ter: 0.0900,
+        ytm: null, ytmNote: '미확인', duration: null, durNote: '미확인',
+        officialUrl: 'https://www.samsungfund.com/etf/product/view.do?id=2ETFW5', funUrl: null
+      },
+      {
+        code: '0193M0', name: 'BNK 27-12 특수채(AAA이상)액티브', issuer: 'BNK자산운용',
+        maturityYear: 2027, maturityLabel: '2027.12.10', maturityDate: '2027-12-10',
+        bondType: '특수채', rating: 'AAA이상',
+        price: 50815, ret1m: 0.38, ret3m: 0.81, ret1y: null, aum: 1073.51, fee: 0.0700, ter: 0.0800,
+        ytm: null, ytmNote: '미확인', duration: 1.15, durNote: 'FunETF 26.09',
+        officialUrl: 'https://www.bnkasset.co.kr/product/mo_view4.aspx?pgbn=8&fund_cd=70008', funUrl: 'https://www.funetf.co.kr/product/etf/view/KR70193M0005'
+      },
+
+      // 2028~2029년 만기 (3종)
+      {
+        code: '0094K0', name: 'TIGER 28-04 회사채(A+이상)액티브', issuer: '미래에셋자산운용',
+        maturityYear: 2028, maturityLabel: '2028.04.21', maturityDate: '2028-04-21',
+        bondType: '회사채', rating: 'A+이상',
+        price: 98110, ret1m: 0.57, ret3m: 1.09, ret1y: 2.14, aum: 3007.19, fee: 0.1000, ter: 0.1200,
+        ytm: 4.50, ytmNote: '26.11.25 공식', duration: 1.84, durNote: '26.11 공식',
+        officialUrl: 'https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR70094K0007', funUrl: null
+      },
+      {
+        code: '0119H0', name: 'KODEX 28-12 회사채(AA-이상)액티브', issuer: '삼성자산운용',
+        maturityYear: 2028, maturityLabel: '2028.12 예정', maturityDate: '2028-12-15',
+        bondType: '회사채', rating: 'AA-이상',
+        price: 10060, ret1m: 0.61, ret3m: 1.14, ret1y: 1.73, aum: 5348.81, fee: 0.0900, ter: 0.1100,
+        ytm: null, ytmNote: '미확인', duration: null, durNote: '미확인',
+        officialUrl: 'https://www.samsungfund.com/etf/product/view.do?id=2ETFS8', funUrl: null
+      },
+      {
+        code: '0254W0', name: 'ACE 29-11 회사채(AA-이상)액티브', issuer: '한국투자신탁운용',
+        maturityYear: 2029, maturityLabel: '2029.11.27', maturityDate: '2029-11-27',
+        bondType: '회사채', rating: 'AA-이상',
+        price: 10070, ret1m: null, ret3m: null, ret1y: null, aum: 328.00, fee: 0.0500, ter: null,
+        ytm: 4.26, ytmNote: '26.11.26 공식', duration: 3.19, durNote: '26.11 공식',
+        officialUrl: 'https://www.aceetf.co.kr/fund/K55101EZ7990', funUrl: null
+      },
+
+      // 2030년+ 장기 국고채 만기 (3종)
+      {
+        code: '448490', name: 'HANARO 32-10 국고채액티브', issuer: 'NH-Amundi자산운용',
+        maturityYear: 2032, maturityLabel: '2032.10.27', maturityDate: '2032-10-27',
+        bondType: '국고채', rating: '국고채(무위험)',
+        price: 55210, ret1m: null, ret3m: null, ret1y: null, aum: 113.00, fee: 0.0500, ter: null,
+        ytm: 3.82, ytmNote: '26.11 공식', duration: 7.86, durNote: '공식 페이지',
+        officialUrl: 'https://www.hanaroetf.com/fund/F48E876CB3034394', funUrl: null
+      },
+      {
+        code: '457690', name: 'KODEX 33-06 국고채액티브', issuer: '삼성자산운용',
+        maturityYear: 2033, maturityLabel: '2033.06.10', maturityDate: '2033-06-10',
+        bondType: '국고채', rating: '국고채(무위험)',
+        price: 10830, ret1m: null, ret3m: null, ret1y: null, aum: null, fee: 0.1500, ter: null,
+        ytm: 3.81, ytmNote: '26.11.21 집계', duration: null, durNote: '미확인',
+        officialUrl: 'https://www.samsungfund.com/etf/product/view.do?id=2ETFJ5', funUrl: null
+      },
+      {
+        code: '457700', name: 'KODEX 53-09 국고채액티브', issuer: '삼성자산운용',
+        maturityYear: 2053, maturityLabel: '2053.09.10', maturityDate: '2053-09-10',
+        bondType: '국고채', rating: '국고채(무위험)',
+        price: 10300, ret1m: null, ret3m: null, ret1y: null, aum: 132.00, fee: 0.1500, ter: null,
+        ytm: 4.10, ytmNote: '26.11.18 FunETF', duration: 16.45, durNote: 'FunETF 26.11',
+        officialUrl: 'https://www.samsungfund.com/etf/product/view.do?id=2ETFJ6', funUrl: 'https://www.funetf.co.kr/product/etf/view/KR7457700003'
+      }
+    ];
+
+    const state = {
+      bonds: loadSavedBonds(),
+      maturityBucket: 'all',
+      bondType: 'all',
+      rating: 'all',
+      viewMode: 'grouped',
+      scatterRange: 'short',
+      searchQuery: '',
+      sortKey: 'maturityDate',
+      sortDir: 'asc',
+      barMetric: 'ytm',
+      simAmount: 5000,
+      simTaxFree: false,
+      selectedCode: null
+    };
+
+    let scatterChart = null;
+    let barChart = null;
+
+    function loadSavedBonds() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return INITIAL_BONDS.map(b => ({ ...b }));
+    }
+
+    function persistBonds() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.bonds)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 2500);
+    }
+
+    function fmtNum(v, digits = 2, suffix = '') {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
+      return Number(v).toLocaleString('ko-KR', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + suffix;
+    }
+
+    function fmtInt(v, suffix = '') {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
+      return Math.round(Number(v)).toLocaleString('ko-KR') + suffix;
+    }
+
+    function remainingYears(dateStr) {
+      const target = new Date(dateStr + 'T00:00:00+09:00');
+      const diffDays = Math.max(0, (target - BASE_DATE) / (1000 * 60 * 60 * 24));
+      return { days: Math.round(diffDays), years: diffDays / 365 };
+    }
+
+    function bucketOf(year) {
+      if (year <= 2026) return '2026';
+      if (year === 2027) return '2027';
+      if (year === 2028 || year === 2029) return '2028-2029';
+      return '2030+';
+    }
+
+    function yearColor(year) {
+      if (year <= 2026) return '#10b981';
+      if (year === 2027) return '#4f46e5';
+      if (year <= 2029) return '#7c3aed';
+      return '#e11d48';
+    }
+
+    function getFilteredBonds() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.bonds.filter(b => {
+        if (state.maturityBucket !== 'all' && bucketOf(b.maturityYear) !== state.maturityBucket) return false;
+        if (state.bondType !== 'all' && b.bondType !== state.bondType) return false;
+        if (state.rating !== 'all' && b.rating !== state.rating) return false;
+        if (!q) return true;
+        return b.name.toLowerCase().includes(q) || b.code.toLowerCase().includes(q) || b.issuer.toLowerCase().includes(q);
+      });
+    }
+
+    function sortList(list) {
+      const key = state.sortKey;
+      const dir = state.sortDir === 'asc' ? 1 : -1;
+      return [...list].sort((a, b) => {
+        const va = a[key];
+        const vb = b[key];
+        if (va === null || va === undefined) return 1;
+        if (vb === null || vb === undefined) return -1;
+        if (typeof va === 'string') return va.localeCompare(vb, 'ko') * dir;
+        return (va - vb) * dir;
+      });
+    }
+
+    function updateKPIs() {
+      const c26 = state.bonds.filter(b => bucketOf(b.maturityYear) === '2026').length;
+      const c27 = state.bonds.filter(b => bucketOf(b.maturityYear) === '2027').length;
+      const c2829 = state.bonds.filter(b => bucketOf(b.maturityYear) === '2028-2029').length;
+      const c30p = state.bonds.filter(b => bucketOf(b.maturityYear) === '2030+').length;
+
+      document.getElementById('cntAll').textContent = state.bonds.length;
+      document.getElementById('cnt2026').textContent = c26;
+      document.getElementById('cnt2027').textContent = c27;
+      document.getElementById('cnt2829').textContent = c2829;
+      document.getElementById('cnt30p').textContent = c30p;
+
+      const totalAum = state.bonds.reduce((s, b) => s + (b.aum || 0), 0);
+      document.getElementById('kpiTotalCount').textContent = `${state.bonds.length}종`;
+      document.getElementById('kpiTotalAum').textContent = `${(totalAum / 10000).toFixed(2)}조원`;
+      document.getElementById('kpiBreakdown').textContent = `26년 ${c26} · 27년 ${c27} · 28~29년 ${c2829} · 30년+ ${c30p}`;
+
+      const withYtm = state.bonds.filter(b => typeof b.ytm === 'number').sort((a, b) => b.ytm - a.ytm);
+      document.getElementById('kpiYtmCountBadge').textContent = `${withYtm.length}종 확인`;
+      if (withYtm.length) {
+        const top = withYtm[0];
+        document.getElementById('kpiTopYtm').textContent = fmtNum(top.ytm, 2, '%');
+        document.getElementById('kpiTopYtmDur').textContent = top.duration ? `듀레이션 ${top.duration.toFixed(2)}년` : '공시';
+        document.getElementById('kpiTopYtmName').textContent = top.name;
+      }
+
+      const govs = state.bonds.filter(b => b.bondType === '국고채' && typeof b.ytm === 'number').sort((a, b) => b.ytm - a.ytm);
+      if (govs.length) {
+        const topG = govs[0];
+        document.getElementById('kpiTopGovYtm').textContent = fmtNum(topG.ytm, 2, '%');
+        document.getElementById('kpiTopGovDur').textContent = topG.duration ? `듀레이션 ${topG.duration.toFixed(2)}년` : '장기물';
+        document.getElementById('kpiTopGovName').textContent = topG.name;
+      }
+
+      const withFee = state.bonds.filter(b => typeof b.fee === 'number' && b.fee > 0).sort((a, b) => a.fee - b.fee);
+      if (withFee.length) {
+        const minF = withFee[0];
+        document.getElementById('kpiMinFee').textContent = fmtNum(minF.fee, 4, '%');
+        document.getElementById('kpiMinFeeName').textContent = `${minF.name} (TER ${minF.ter ? minF.ter.toFixed(4) + '%' : '—'})`;
+      }
+    }
+
+    function renderScatter() {
+      const ctx = document.getElementById('scatterChart').getContext('2d');
+      const isShort = state.scatterRange === 'short';
+      const pts = state.bonds
+        .filter(b => typeof b.ytm === 'number' && typeof b.duration === 'number')
+        .filter(b => !isShort || b.duration <= 4.0)
+        .map(b => ({ x: b.duration, y: b.ytm, bond: b }));
+
+      if (scatterChart) scatterChart.destroy();
+
+      const labelPlugin = {
+        id: 'bondLabels',
+        afterDatasetsDraw(chart) {
+          const { ctx: c } = chart;
+          const meta = chart.getDatasetMeta(0);
+          c.save();
+          c.font = '600 10px Inter, Noto Sans KR, sans-serif';
+          c.fillStyle = '#1e293b';
+          meta.data.forEach((pt, i) => {
+            const d = pts[i];
+            if (!d) return;
+            const shortLabel = d.bond.name
+              .replace(' 회사채(AA-이상)액티브', '')
+              .replace('회사채(A+이상)액티브', '')
+              .replace(' 회사채(A+이상)액티브', '')
+              .replace(' 국고채액티브', ' 국고');
+            const isRight = (isShort && d.x > 2.5) || (!isShort && d.x > 12);
+            c.textAlign = isRight ? 'right' : 'left';
+            c.fillText(shortLabel, pt.x + (isRight ? -10 : 10), pt.y + 4);
+          });
+          c.restore();
+        }
+      };
+
+      scatterChart = new Chart(ctx, {
+        type: 'scatter',
+        data: {
+          datasets: [{
+            label: '만기매칭형 채권 ETF',
+            data: pts,
+            backgroundColor: pts.map(p => p.bond.code === state.selectedCode ? '#0f172a' : yearColor(p.bond.maturityYear)),
+            borderColor: '#ffffff',
+            borderWidth: 2,
+            pointRadius: pts.map(p => p.bond.code === state.selectedCode ? 9 : 7),
+            pointHoverRadius: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, els) => {
+            if (els.length) {
+              const b = pts[els[0].index].bond;
+              state.selectedCode = state.selectedCode === b.code ? null : b.code;
+              renderScatter();
+              renderTable();
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: '듀레이션 (년)', font: { size: 11, weight: '600' }, color: '#475569' },
+              min: 0,
+              max: isShort ? 3.8 : 18.0,
+              grid: { color: '#f1f5f9' },
+              ticks: { callback: v => `${Number(v).toFixed(isShort ? 1 : 0)}년`, font: { size: 11 } }
+            },
+            y: {
+              title: { display: true, text: '공식 YTM (연 %)', font: { size: 11, weight: '600' }, color: '#475569' },
+              min: 2.8,
+              max: 4.8,
+              grid: { color: '#f1f5f9' },
+              ticks: { callback: v => `${Number(v).toFixed(1)}%`, font: { size: 11 } }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              padding: 10,
+              callbacks: {
+                label: (ctx) => {
+                  const b = ctx.raw.bond;
+                  return [
+                    `${b.name} (${b.code})`,
+                    `YTM: ${b.ytm.toFixed(2)}% (${b.ytmNote}) | 듀레이션: ${b.duration.toFixed(2)}년`,
+                    `만기: ${b.maturityLabel} | 유형: ${b.bondType}`
+                  ];
+                }
+              }
+            }
+          }
+        },
+        plugins: [labelPlugin]
+      });
+    }
+
+    function renderBar() {
+      const ctx = document.getElementById('barChart').getContext('2d');
+      const m = state.barMetric;
+      const cfgMap = {
+        ytm: { label: '공식 YTM (%)', sub: '공식 YTM 확인 종목 정렬 (높을수록 우수)', digits: 2, suffix: '%', asc: false },
+        duration: { label: '듀레이션 (년)', sub: '금리 민감도(듀레이션) 비교', digits: 2, suffix: '년', asc: true },
+        ret1y: { label: '1년 수익률 (%)', sub: '최근 1년 수익률 비교', digits: 2, suffix: '%', asc: false },
+        ret1m: { label: '1개월 수익률 (%)', sub: '최근 1개월 수익률 비교', digits: 2, suffix: '%', asc: false },
+        aum: { label: '순자산 (억원)', sub: '운용 규모(유동성) 비교 (억원)', digits: 0, suffix: '억', asc: false },
+        fee: { label: '총보수 (연 %)', sub: '운용 총보수 비교 (낮을수록 우수)', digits: 4, suffix: '%', asc: true }
+      };
+      const cfg = cfgMap[m];
+      document.getElementById('barChartSubtitle').textContent = cfg.sub;
+
+      const filtered = getFilteredBonds()
+        .filter(b => typeof b[m] === 'number' && (m !== 'fee' || b.fee > 0))
+        .sort((a, b) => cfg.asc ? a[m] - b[m] : b[m] - a[m]);
+
+      if (barChart) barChart.destroy();
+
+      barChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: filtered.map(b => b.name.replace('액티브', '').replace('(AA-이상)', '').replace('(A+이상)', '').replace('(AA+이상)', '').replace('(AAA이상)', '')),
+          datasets: [{
+            label: cfg.label,
+            data: filtered.map(b => b[m]),
+            backgroundColor: filtered.map(b => yearColor(b.maturityYear)),
+            borderRadius: 5,
+            barThickness: filtered.length > 12 ? 10 : 14
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              grid: { color: '#f1f5f9' },
+              ticks: {
+                font: { size: 10 },
+                callback: v => m === 'aum' ? `${Number(v).toLocaleString()}억` : (m === 'duration' ? `${Number(v)}년` : `${Number(v).toFixed(m === 'fee' ? 2 : 1)}%`)
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { size: 10, weight: '500' }, color: '#334155' }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              callbacks: {
+                label: (ctx) => {
+                  const b = filtered[ctx.dataIndex];
+                  const str = m === 'aum' ? fmtNum(b[m], 2, '억원') : fmtNum(b[m], cfg.digits, cfg.suffix);
+                  return `${b.name}: ${str}`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function rowHTML(b) {
+      const typeColors = {
+        '회사채': 'bg-indigo-50 text-indigo-700',
+        '국고채': 'bg-rose-50 text-rose-700',
+        '금융채': 'bg-sky-50 text-sky-700',
+        '은행채': 'bg-emerald-50 text-emerald-700',
+        '특수채': 'bg-amber-50 text-amber-700'
+      };
+      const rem = remainingYears(b.maturityDate);
+      const isUrgent = rem.days <= 30;
+      const matBadge = isUrgent
+        ? `<div class="tabular-nums font-bold text-amber-700">${b.maturityLabel}</div><div class="text-[10px] font-semibold text-amber-600">D-${rem.days} 만기임박</div>`
+        : `<div class="tabular-nums font-semibold text-slate-800">${b.maturityLabel}</div><div class="tabular-nums text-[10px] text-slate-400">잔존 약 ${rem.years.toFixed(1)}년</div>`;
+
+      const ytmCell = typeof b.ytm === 'number'
+        ? `<div class="tabular-nums font-bold text-indigo-700">${b.ytm.toFixed(2)}%</div><div class="text-[10px] text-slate-400">${b.ytmNote || ''}</div>`
+        : `<div class="text-slate-400">—</div><div class="text-[10px] text-slate-400">${b.ytmNote || '미확인'}</div>`;
+
+      const durCell = typeof b.duration === 'number'
+        ? `<div class="tabular-nums font-semibold text-slate-800">${b.duration.toFixed(2)}</div><div class="text-[10px] text-slate-400">${b.durNote || ''}</div>`
+        : `<div class="text-slate-400">—</div><div class="text-[10px] text-slate-400">${b.durNote || '미확인'}</div>`;
+
+      const links = [];
+      if (b.officialUrl) links.push(`<a href="${b.officialUrl}" target="_blank" rel="noopener noreferrer" class="rounded bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-teal-50 hover:text-teal-700">공식</a>`);
+      if (b.funUrl) links.push(`<a href="${b.funUrl}" target="_blank" rel="noopener noreferrer" class="rounded bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100">FunETF</a>`);
+
+      const newBadge = b.isNew ? `<span class="ml-1.5 rounded bg-rose-600 px-1.5 py-0.5 text-[9px] font-bold text-white">NEW</span>` : '';
+      const trCls = state.selectedCode === b.code ? 'row-highlight' : 'hover:bg-slate-50/80';
+
+      return `
+        <tr data-code="${b.code}" class="cursor-pointer transition-colors ${trCls}">
+          <td class="whitespace-nowrap px-4 py-3">
+            <div class="flex items-center font-bold text-slate-900">${b.name}${newBadge}</div>
+            <div class="mt-0.5 text-[11px] text-slate-500">${b.code} · ${b.issuer}</div>
+          </td>
+          <td class="whitespace-nowrap px-3 py-3 text-center">${matBadge}</td>
+          <td class="whitespace-nowrap px-3 py-3 text-center">
+            <span class="rounded px-1.5 py-0.5 text-[10px] font-semibold ${typeColors[b.bondType] || 'bg-slate-100 text-slate-700'}">${b.bondType}</span>
+            <div class="mt-0.5 text-[10px] font-medium text-slate-500">${b.rating}</div>
+          </td>
+          <td class="whitespace-nowrap px-3 py-3 text-right">${ytmCell}</td>
+          <td class="whitespace-nowrap px-3 py-3 text-right">${durCell}</td>
+          <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right font-semibold text-slate-800">${fmtInt(b.price)}</td>
+          <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right font-medium text-slate-700">${fmtNum(b.ret1m, 2, '%')}</td>
+          <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right font-medium text-slate-700">${fmtNum(b.ret3m, 2, '%')}</td>
+          <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right font-bold text-slate-900">${fmtNum(b.ret1y, 2, '%')}</td>
+          <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right font-medium text-slate-700">${fmtNum(b.aum, 2)}</td>
+          <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right">
+            <div class="font-semibold text-slate-800">${fmtNum(b.fee, 4, '%')}</div>
+            <div class="text-[10px] text-slate-400">TER ${b.ter && b.ter > 0 ? b.ter.toFixed(4) + '%' : '—'}</div>
+          </td>
+          <td class="whitespace-nowrap px-4 py-3 text-center">
+            <div class="flex items-center justify-center gap-1">${links.join('') || '—'}</div>
+          </td>
+        </tr>
+      `;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('bondTableBody');
+      const filtered = getFilteredBonds();
+      document.getElementById('visibleRowCount').textContent = `${filtered.length}종 표시 중`;
+
+      document.querySelectorAll('th[data-sort]').forEach(th => {
+        const icon = th.querySelector('.sort-icon');
+        if (th.dataset.sort === state.sortKey) {
+          icon.textContent = state.sortDir === 'asc' ? ' ▲' : ' ▼';
+          th.classList.add('text-teal-700');
+        } else {
+          icon.textContent = '';
+          th.classList.remove('text-teal-700');
+        }
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" class="px-4 py-10 text-center text-sm text-slate-400">선택한 필터 조건에 해당하는 만기매칭형 ETF가 없습니다.</td></tr>`;
+        return;
+      }
+
+      if (state.viewMode === 'flat') {
+        tbody.innerHTML = sortList(filtered).map(rowHTML).join('');
+        return;
+      }
+
+      const uniqueYears = [...new Set(filtered.map(b => b.maturityYear))].sort((a, b) => a - b);
+      let html = '';
+      uniqueYears.forEach(yr => {
+        const group = sortList(filtered.filter(b => b.maturityYear === yr));
+        const sumAum = group.reduce((s, b) => s + (b.aum || 0), 0);
+        const badgeCls = yr <= 2026
+          ? 'bg-emerald-100 text-emerald-800'
+          : yr === 2027
+            ? 'bg-indigo-100 text-indigo-800'
+            : yr <= 2029
+              ? 'bg-violet-100 text-violet-800'
+              : 'bg-rose-100 text-rose-800';
+        const subtitle = yr <= 2026 ? '초단기 · 12월 만기 상환 예정' : (yr >= 2030 ? '장기 국고채 만기매칭형' : '중단기 만기매칭형');
+
+        html += `
+          <tr class="bg-slate-100/80">
+            <td colspan="12" class="px-4 py-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="rounded-md px-2 py-0.5 text-[11px] font-bold ${badgeCls}">${yr}년 만기</span>
+                  <span class="text-xs font-bold text-slate-800">${subtitle}</span>
+                </div>
+                <span class="tabular-nums text-[11px] font-medium text-slate-500">${group.length}종 · 확인 순자산 ${fmtNum(sumAum, 0, '억원')}</span>
+              </div>
+            </td>
+          </tr>
+        `;
+        html += group.map(rowHTML).join('');
+      });
+      tbody.innerHTML = html;
+    }
+
+    function renderSimulator() {
+      const grid = document.getElementById('simulatorGrid');
+      const principalWon = Math.max(0, Number(state.simAmount) || 0) * 10000;
+      const taxRate = state.simTaxFree ? 0 : 0.154;
+
+      const candidates = state.bonds
+        .filter(b => typeof b.ytm === 'number')
+        .map(b => {
+          const rem = remainingYears(b.maturityDate);
+          const cost = (b.ter && b.ter > 0) ? b.ter : (b.fee || 0);
+          const netAnnualRate = Math.max(0, b.ytm - cost);
+          const grossWon = principalWon * (netAnnualRate / 100) * rem.years;
+          const netWon = grossWon * (1 - taxRate);
+          return { bond: b, rem, cost, netAnnualRate, netWon };
+        })
+        .sort((a, b) => b.netAnnualRate - a.netAnnualRate);
+
+      grid.innerHTML = candidates.map((c, idx) => {
+        const isTop = idx === 0;
+        const borderCls = isTop ? 'border-teal-300 bg-teal-50/40 ring-1 ring-teal-200' : 'border-slate-200 bg-white';
+        return `
+          <div class="rounded-xl border p-3.5 ${borderCls}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate text-xs font-bold text-slate-900">${c.bond.name}</span>
+              <span class="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">${c.bond.maturityLabel}</span>
+            </div>
+            <div class="mt-2 flex items-baseline justify-between">
+              <span class="tabular-nums text-lg font-bold ${isTop ? 'text-teal-700' : 'text-slate-900'}">+${fmtInt(c.netWon, '원')}</span>
+              <span class="tabular-nums text-[11px] font-semibold text-indigo-600">순 연 ${c.netAnnualRate.toFixed(2)}%</span>
+            </div>
+            <div class="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+              <span>YTM ${c.bond.ytm.toFixed(2)}% - 보수 ${c.cost.toFixed(2)}%</span>
+              <span class="tabular-nums">잔존 ${c.rem.years.toFixed(2)}년</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportCSV() {
+      const items = sortList(getFilteredBonds());
+      const headers = ['만기연도', '만기예정일', '채권유형', '신용등급', '종목코드', '종목명', '운용사', '공식YTM(%)', '듀레이션(년)', '현재가(원)', '1개월(%)', '3개월(%)', '1년(%)', '순자산(억원)', '총보수(%)', 'TER(%)', '공식URL'];
+      const lines = [headers.join(',')];
+      items.forEach(b => {
+        lines.push([
+          b.maturityYear, b.maturityLabel, b.bondType, b.rating, b.code, `"${b.name}"`, `"${b.issuer}"`,
+          b.ytm ?? '', b.duration ?? '', b.price ?? '', b.ret1m ?? '', b.ret3m ?? '', b.ret1y ?? '',
+          b.aum ?? '', b.fee ?? '', b.ter ?? '', b.officialUrl ?? b.funUrl ?? ''
+        ].join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kr_maturity_bond_etf_all_20261130.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV 파일을 내보냈습니다.');
+    }
+
+    function openEditModal() {
+      const tbody = document.getElementById('editTableBody');
+      tbody.innerHTML = state.bonds.map(b => `
+        <tr data-edit-code="${b.code}">
+          <td class="px-3 py-2 font-semibold text-slate-800">${b.name} <span class="text-[10px] text-slate-400">(${b.code})</span></td>
+          <td class="px-3 py-2 text-center text-[11px] text-slate-500">${b.maturityLabel}</td>
+          <td class="px-3 py-2 text-right"><input type="number" step="0.01" data-field="ytm" value="${b.ytm ?? ''}" placeholder="미입력" class="tabular-nums w-20 rounded border border-slate-200 px-2 py-1 text-right text-xs focus:border-teal-500 focus:outline-none" /></td>
+          <td class="px-3 py-2 text-right"><input type="number" step="0.01" data-field="duration" value="${b.duration ?? ''}" placeholder="미입력" class="tabular-nums w-20 rounded border border-slate-200 px-2 py-1 text-right text-xs focus:border-teal-500 focus:outline-none" /></td>
+          <td class="px-3 py-2 text-right"><input type="number" step="5" data-field="price" value="${b.price ?? ''}" class="tabular-nums w-24 rounded border border-slate-200 px-2 py-1 text-right text-xs focus:border-teal-500 focus:outline-none" /></td>
+        </tr>
+      `).join('');
+      const modal = document.getElementById('editModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('editModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setMaturityBucket(bucket) {
+      state.maturityBucket = bucket;
+      document.querySelectorAll('.mat-tab').forEach(btn => {
+        const active = btn.dataset.bucket === bucket;
+        btn.className = active
+          ? 'mat-tab rounded-lg bg-white px-3 py-1.5 text-teal-700 shadow-sm'
+          : 'mat-tab rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900';
+      });
+      renderBar();
+      renderTable();
+    }
+
+    function renderAll() {
+      updateKPIs();
+      renderScatter();
+      renderBar();
+      renderTable();
+      renderSimulator();
+    }
+
+    async function loadRemoteSnapshotIfHosted() {
+      try {
+        const res = await fetch('./data/maturity_bonds.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const payload = await res.json();
+        if (payload && Array.isArray(payload.bonds) && payload.bonds.length > 0) {
+          state.bonds = payload.bonds;
+          if (payload.updatedAt) {
+            const lbl = document.getElementById('snapshotDateLabel');
+            if (lbl) lbl.textContent = payload.updatedAt;
+          }
+          renderAll();
+        }
+      } catch (e) {}
+    }
+
+    function bindEvents() {
+      document.getElementById('maturityTabs').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button[data-bucket]');
+        if (btn) setMaturityBucket(btn.dataset.bucket);
+      });
+
+      document.getElementById('filter2027Btn').addEventListener('click', () => setMaturityBucket('2027'));
+
+      document.getElementById('bondTypeChips').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button[data-type]');
+        if (!btn) return;
+        state.bondType = btn.dataset.type;
+        document.querySelectorAll('.type-chip').forEach(c => {
+          const active = c.dataset.type === state.bondType;
+          c.className = active
+            ? 'type-chip rounded-full bg-slate-900 px-3 py-1 font-semibold text-white'
+            : 'type-chip rounded-full bg-slate-100 px-3 py-1 font-medium text-slate-700 hover:bg-slate-200';
+        });
+        renderBar();
+        renderTable();
+      });
+
+      document.getElementById('ratingSelect').addEventListener('change', (ev) => {
+        state.rating = ev.target.value;
+        renderBar();
+        renderTable();
+      });
+
+      document.getElementById('viewModeToggle').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button[data-view]');
+        if (!btn) return;
+        state.viewMode = btn.dataset.view;
+        document.querySelectorAll('.view-btn').forEach(b => {
+          const active = b.dataset.view === state.viewMode;
+          b.className = active
+            ? 'view-btn rounded-md bg-white px-2.5 py-1 text-slate-900 shadow-xs'
+            : 'view-btn rounded-md px-2.5 py-1 text-slate-500 hover:text-slate-900';
+        });
+        renderTable();
+      });
+
+      document.getElementById('scatterRangeToggle').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button[data-range]');
+        if (!btn) return;
+        state.scatterRange = btn.dataset.range;
+        document.querySelectorAll('.range-btn').forEach(b => {
+          const active = b.dataset.range === state.scatterRange;
+          b.className = active
+            ? 'range-btn rounded-md bg-white px-2.5 py-1 text-teal-700 shadow-xs'
+            : 'range-btn rounded-md px-2.5 py-1 text-slate-600 hover:text-slate-900';
+        });
+        renderScatter();
+      });
+
+      document.getElementById('barMetricTabs').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button[data-metric]');
+        if (!btn) return;
+        state.barMetric = btn.dataset.metric;
+        document.querySelectorAll('.bar-tab').forEach(b => {
+          const active = b.dataset.metric === state.barMetric;
+          b.className = active
+            ? 'bar-tab rounded-md bg-white px-2 py-1 text-teal-700 shadow-sm'
+            : 'bar-tab rounded-md px-2 py-1 text-slate-600 hover:text-slate-900';
+        });
+        renderBar();
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (ev) => {
+        state.searchQuery = ev.target.value;
+        renderBar();
+        renderTable();
+      });
+
+      document.querySelectorAll('th[data-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.dataset.sort;
+          if (state.sortKey === key) {
+            state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.sortKey = key;
+            state.sortDir = (key === 'name' || key === 'maturityDate' || key === 'fee') ? 'asc' : 'desc';
+          }
+          renderTable();
+        });
+      });
+
+      document.getElementById('bondTableBody').addEventListener('click', (ev) => {
+        if (ev.target.closest('a')) return;
+        const tr = ev.target.closest('tr[data-code]');
+        if (!tr) return;
+        state.selectedCode = state.selectedCode === tr.dataset.code ? null : tr.dataset.code;
+        renderScatter();
+        renderTable();
+      });
+
+      document.getElementById('simAmountInput').addEventListener('input', (ev) => {
+        state.simAmount = Number(ev.target.value) || 0;
+        renderSimulator();
+      });
+      document.getElementById('simTaxToggle').addEventListener('change', (ev) => {
+        state.simTaxFree = ev.target.checked;
+        renderSimulator();
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+      document.getElementById('openEditModalBtn').addEventListener('click', openEditModal);
+      document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
+      document.getElementById('cancelModalBtn').addEventListener('click', closeEditModal);
+
+      document.getElementById('saveEditsBtn').addEventListener('click', () => {
+        document.querySelectorAll('#editTableBody tr[data-edit-code]').forEach(tr => {
+          const bond = state.bonds.find(b => b.code === tr.dataset.editCode);
+          if (!bond) return;
+          const ytmVal = tr.querySelector('input[data-field="ytm"]').value;
+          const durVal = tr.querySelector('input[data-field="duration"]').value;
+          const priceVal = tr.querySelector('input[data-field="price"]').value;
+          bond.ytm = ytmVal === '' ? null : Number(ytmVal);
+          if (ytmVal !== '') bond.ytmNote = '직접 수정';
+          bond.duration = durVal === '' ? null : Number(durVal);
+          if (durVal !== '') bond.durNote = '직접 수정';
+          if (priceVal !== '') bond.price = Number(priceVal);
+        });
+        persistBonds();
+        renderAll();
+        closeEditModal();
+        showToast('수정된 데이터가 반영되었습니다.');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.bonds, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'kr_maturity_bond_etf_all.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('JSON 파일을 저장했습니다.');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (ev) => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.bonds) ? parsed.bonds : null);
+            if (!list || !list.length || !list[0].code) {
+              showToast('올바른 JSON 형식이 아닙니다.');
+              return;
+            }
+            state.bonds = list;
+            persistBonds();
+            renderAll();
+            closeEditModal();
+            showToast(`${list.length}종 데이터를 불러왔습니다.`);
+          } catch (e) {
+            showToast('JSON 파싱 오류가 발생했습니다.');
+          }
+        };
+        reader.readAsText(file);
+        ev.target.value = '';
+      });
+
+      document.getElementById('resetSnapshotBtn').addEventListener('click', () => {
+        state.bonds = INITIAL_BONDS.map(b => ({ ...b }));
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        renderAll();
+        closeEditModal();
+        showToast('초기 데이터로 복원되었습니다.');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      bindEvents();
+      renderAll();
+      loadRemoteSnapshotIfHosted();
+    });
+  </script>
+</body>
+</html>
