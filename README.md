@@ -22,12 +22,20 @@
 | --- | --- |
 | KODEX 공식 YTM·듀레이션 | 삼성자산운용 공식 API (`m.samsungfund.com/api/v1/kodex/ytm.do`) |
 | ACE 공식 YTM·듀레이션 | 한국투자신탁운용 공식 API (`papi.aceetf.co.kr/api/funds/{id}/ytmcalc`) |
+| HANARO 공식 YTM·듀레이션 | NH-Amundi 공식 API (`hanaroetf.com/api/v1/fund/{uid}/get-duration-and-ytm`) + 상품 페이지의 `maxBaseDate`(기준일) |
 | 1Q 공식 YTM·듀레이션 | 하나자산운용 1Q ETF 상품 페이지 |
 | KIWOOM 공식 YTM·듀레이션 | 키움투자자산운용 상품 페이지 (서버가 중간 인증서를 누락해 AIA로 체인을 보완해 검증) |
-| TIGER 공식 YTM·듀레이션 | 미래에셋 TIGER ETF 상품 페이지 (차단 시 기존 검증 값 보존) |
+| RISE 공식 YTM·듀레이션 | KB자산운용 RISE 상품 페이지 상단 고시줄(`YYYY. MM. DD 기준 ETF YTM: x, 듀레이션: y`) |
+| TIGER 공식 YTM·듀레이션 | 미래에셋 TIGER ETF 상품 페이지 (해외·데이터센터 IP 403 차단 시 `data/official_overrides.json`의 직접 확인값 → 그것도 없으면 기존 검증 값 보존) |
 | 시세·기준가(NAV)·순자산·3개월 수익률 | 네이버 금융 ETF 목록 API |
 | KOFR | 한국예탁결제원 KOFR 공시 서비스 (`www.kofr.kr`, 잠정/확정 구분 포함) |
 | CD 91일물 | 금융투자협회 고시 값 (한국경제 데이터센터 게시본) |
+
+### 차단 종목 보완값 (`data/official_overrides.json`)
+
+- 미래에셋 TIGER는 CloudFront가 해외·데이터센터 IP를 403으로 막아 GitHub Actions 러너에서 직접 못 읽습니다(러너에서 재현 확인). KB자산운용 `kbam.co.kr`도 해외 클라우드 IP에서 접속이 막혀 같은 처지입니다.
+- 이런 종목만 **국내 회선 브라우저로 운용사 공식 상품 페이지에서 직접 확인한 값**을 `data/official_overrides.json`에 적습니다. 값마다 `source`(공식 URL)·`asOf`(출처 고시 기준일)·`checkedAt`(확인일)을 함께 남깁니다.
+- 스크립트 규칙: **공식 페이지 직접 조회가 성공하면 항상 직접 조회 값이 이깁니다.** 보완값은 조회가 실패했을 때만 쓰이므로, 나중에 러너에서 접속이 뚫리면 자동으로 직접 조회로 돌아갑니다.
 
 ### 원칙
 
@@ -52,6 +60,7 @@ index.html                      머니마켓·CD금리 보드
 bonds.html                      만기매칭형 채권 보드
 data/etf_snapshot.json          보드 1 데이터 (rates + etfs)
 data/maturity_bonds.json        보드 2 데이터 (bonds)
+data/official_overrides.json    러너에서 차단되는 종목의 브라우저 직접 확인값(보완용)
 scripts/update_etf_data.py      보드 1 수집·갱신
 scripts/update_maturity_bonds.py 보드 2 수집·신규/상폐 동기화
 .github/workflows/daily-update.yml 자동 갱신 워크플로우

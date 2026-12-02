@@ -61,9 +61,13 @@
           <i data-lucide="sliders-horizontal" class="h-3.5 w-3.5 text-teal-600"></i>
           <span>YTM · 데이터 수정</span>
         </button>
-        <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-teal-700">
-          <i data-lucide="download" class="h-3.5 w-3.5"></i>
-          <span>CSV 내보내기</span>
+        <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50">
+          <i data-lucide="download" class="h-3.5 w-3.5 text-teal-600"></i>
+          <span>CSV</span>
+        </button>
+        <button id="copySummaryBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-teal-700" title="현재 필터 상태 그대로 사내 메신저용 텍스트로 복사합니다">
+          <i data-lucide="clipboard-copy" class="h-3.5 w-3.5"></i>
+          <span>📋 요약 복사</span>
         </button>
       </div>
     </div>
@@ -158,6 +162,7 @@
           </div>
           <div id="barMetricTabs" class="inline-flex flex-wrap rounded-lg bg-slate-100 p-1 text-xs font-semibold">
             <button type="button" data-metric="ytm" class="bar-tab rounded-md bg-white px-2 py-1 text-teal-700 shadow-sm">YTM</button>
+            <button type="button" data-metric="net" class="bar-tab rounded-md px-2 py-1 text-slate-600 hover:text-slate-900">실질(YTM−보수)</button>
             <button type="button" data-metric="duration" class="bar-tab rounded-md px-2 py-1 text-slate-600 hover:text-slate-900">듀레이션</button>
             <button type="button" data-metric="ret1y" class="bar-tab rounded-md px-2 py-1 text-slate-600 hover:text-slate-900">1년</button>
             <button type="button" data-metric="ret1m" class="bar-tab rounded-md px-2 py-1 text-slate-600 hover:text-slate-900">1개월</button>
@@ -219,6 +224,12 @@
               <option value="A+이상">A+이상</option>
             </select>
           </div>
+        </div>
+
+        <!-- 운용사 필터 칩 -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span class="mr-1 text-[11px] font-semibold text-slate-400">운용사</span>
+          <div id="issuerChips" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
       </div>
 
@@ -370,7 +381,7 @@
     "maturityDate": "2026-12-10",
     "bondType": "회사채",
     "rating": "AA-이상",
-    "price": 52545,
+    "price": 52530,
     "ret1m": 0.29,
     "ret3m": 0.83,
     "ret1y": 3.06,
@@ -402,9 +413,9 @@
     "fee": 0.02,
     "ter": 0.04,
     "ytm": null,
-    "ytmNote": "편입물 3.45~3.51%",
-    "duration": 0.33,
-    "durNote": "FunETF 26.08",
+    "ytmNote": "공식 미공시",
+    "duration": 0.01,
+    "durNote": "26.12.01 공식",
     "officialUrl": "https://www.hanaroetf.com/fund/BB6BC368BE7143F3",
     "funUrl": "https://www.funetf.co.kr/product/etf/view/KR70123S0004",
     "isNew": false
@@ -442,7 +453,7 @@
     "maturityDate": "2026-12-15",
     "bondType": "회사채",
     "rating": "AA-이상",
-    "price": 102645,
+    "price": 102665,
     "ret1m": 0.29,
     "ret3m": 0.79,
     "ret1y": 2.85,
@@ -450,7 +461,7 @@
     "fee": 0.065,
     "ter": 0.08,
     "ytm": null,
-    "ytmNote": "미확인",
+    "ytmNote": "공식 미공시(운용사 사이트 접속 불가)",
     "duration": 0.16,
     "durNote": "FunETF 26.09",
     "officialUrl": null,
@@ -473,10 +484,10 @@
     "aum": 3745.0,
     "fee": 0.1,
     "ter": 0.11,
-    "ytm": 4.06,
-    "ytmNote": "26.11.27 공식",
-    "duration": 0.44,
-    "durNote": "26.11 공식",
+    "ytm": 4.09,
+    "ytmNote": "26.12.01 공식",
+    "duration": 0.43,
+    "durNote": "26.12.01 공식",
     "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7480260009",
     "funUrl": null,
     "isNew": false
@@ -498,9 +509,9 @@
     "fee": 0.02,
     "ter": 0.04,
     "ytm": null,
-    "ytmNote": "편입물 4.06~4.31%",
-    "duration": 0.73,
-    "durNote": "FunETF 26.09",
+    "ytmNote": "공식 미공시",
+    "duration": 0.59,
+    "durNote": "26.12.01 공식",
     "officialUrl": "https://www.hanaroetf.com/fund/B3434986E5DB4480",
     "funUrl": "https://www.funetf.co.kr/product/etf/view/KR70091M0008",
     "isNew": false
@@ -514,18 +525,18 @@
     "maturityDate": "2027-11-29",
     "bondType": "회사채",
     "rating": "AA-이상",
-    "price": 50070,
+    "price": 50065,
     "ret1m": null,
     "ret3m": null,
     "ret1y": null,
     "aum": 1202.0,
     "fee": 0.05,
     "ter": 0.0,
-    "ytm": null,
-    "ytmNote": "26.11 신규상장",
-    "duration": null,
-    "durNote": "미확인",
-    "officialUrl": "https://kbthink.com/securities-view.html?docId=20261117094952167K",
+    "ytm": 4.12,
+    "ytmNote": "26.12.01 공식",
+    "duration": 0.91,
+    "durNote": "26.12.01 공식",
+    "officialUrl": "https://kbam.co.kr/products/44L3",
     "funUrl": null,
     "isNew": false
   },
@@ -538,11 +549,11 @@
     "maturityDate": "2027-12-10",
     "bondType": "회사채",
     "rating": "AA-이상",
-    "price": 50765,
+    "price": 50775,
     "ret1m": 0.46,
     "ret3m": 1.01,
     "ret1y": 2.61,
-    "aum": 2220.0,
+    "aum": 2221.0,
     "fee": 0.05,
     "ter": 0.07,
     "ytm": 4.51,
@@ -562,15 +573,15 @@
     "maturityDate": "2027-12-10",
     "bondType": "특수채",
     "rating": "AAA이상",
-    "price": 50810,
+    "price": 50770,
     "ret1m": 0.38,
     "ret3m": 0.83,
     "ret1y": null,
-    "aum": 1074.0,
+    "aum": 1073.0,
     "fee": 0.07,
     "ter": 0.08,
     "ytm": null,
-    "ytmNote": "미확인",
+    "ytmNote": "공식 미공시(운용사 미고시)",
     "duration": 1.15,
     "durNote": "FunETF 26.09",
     "officialUrl": "https://www.bnkasset.co.kr/product/mo_view4.aspx?pgbn=8&fund_cd=70008",
@@ -586,11 +597,11 @@
     "maturityDate": "2027-12-15",
     "bondType": "회사채",
     "rating": "AA-이상",
-    "price": 10285,
+    "price": 10280,
     "ret1m": 0.44,
     "ret3m": 0.93,
     "ret1y": 2.25,
-    "aum": 8755.0,
+    "aum": 8750.0,
     "fee": 0.09,
     "ter": 0.11,
     "ytm": 4.13,
@@ -634,17 +645,17 @@
     "maturityDate": "2028-04-21",
     "bondType": "회사채",
     "rating": "A+이상",
-    "price": 97995,
+    "price": 98010,
     "ret1m": 0.57,
     "ret3m": 1.26,
     "ret1y": 2.14,
     "aum": 2986.0,
     "fee": 0.1,
     "ter": 0.12,
-    "ytm": 4.5,
-    "ytmNote": "26.11.25 공식",
-    "duration": 1.84,
-    "durNote": "26.11 공식",
+    "ytm": 4.57,
+    "ytmNote": "26.12.01 공식",
+    "duration": 1.87,
+    "durNote": "26.12.01 공식",
     "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR70094K0007",
     "funUrl": null,
     "isNew": false
@@ -658,11 +669,11 @@
     "maturityDate": "2028-12-15",
     "bondType": "회사채",
     "rating": "AA-이상",
-    "price": 10055,
+    "price": 10060,
     "ret1m": 0.61,
     "ret3m": 1.26,
     "ret1y": 1.73,
-    "aum": 5336.0,
+    "aum": 5339.0,
     "fee": 0.09,
     "ter": 0.11,
     "ytm": 4.14,
@@ -706,7 +717,7 @@
     "maturityDate": "2032-10-27",
     "bondType": "국고채",
     "rating": "국고채(무위험)",
-    "price": 55070,
+    "price": 54800,
     "ret1m": null,
     "ret3m": 4.68,
     "ret1y": null,
@@ -730,7 +741,7 @@
     "maturityDate": "2033-06-10",
     "bondType": "국고채",
     "rating": "국고채(무위험)",
-    "price": 10800,
+    "price": 10795,
     "ret1m": null,
     "ret3m": 3.34,
     "ret1y": null,
@@ -754,11 +765,11 @@
     "maturityDate": "2053-09-10",
     "bondType": "국고채",
     "rating": "국고채(무위험)",
-    "price": 10175,
+    "price": 10095,
     "ret1m": null,
     "ret3m": 13.83,
     "ret1y": null,
-    "aum": 134.0,
+    "aum": 133.0,
     "fee": 0.15,
     "ter": null,
     "ytm": 3.94,
@@ -783,6 +794,7 @@
       sortKey: 'maturityDate',
       sortDir: 'asc',
       barMetric: 'ytm',
+      issuerFilter: 'all',
       simAmount: 5000,
       simTaxFree: false,
       selectedCode: null
@@ -851,6 +863,7 @@
         if (state.maturityBucket !== 'all' && bucketOf(b.maturityYear) !== state.maturityBucket) return false;
         if (state.bondType !== 'all' && b.bondType !== state.bondType) return false;
         if (state.rating !== 'all' && b.rating !== state.rating) return false;
+        if (state.issuerFilter !== 'all' && b.issuer !== state.issuerFilter) return false;
         if (!q) return true;
         return b.name.toLowerCase().includes(q) || b.code.toLowerCase().includes(q) || b.issuer.toLowerCase().includes(q);
       });
@@ -1017,6 +1030,7 @@
       const m = state.barMetric;
       const cfgMap = {
         ytm: { label: '공식 YTM (%)', sub: '공식 YTM 확인 종목 정렬 (높을수록 우수)', digits: 2, suffix: '%', asc: false },
+        net: { label: '실질 기대수익률 (YTM − 총보수, %)', sub: '공식 YTM에서 총보수만 차감한 값 (기타비용·거래비용·세전)', digits: 2, suffix: '%', asc: false },
         duration: { label: '듀레이션 (년)', sub: '금리 민감도(듀레이션) 비교', digits: 2, suffix: '년', asc: true },
         ret1y: { label: '1년 수익률 (%)', sub: '최근 1년 수익률 비교', digits: 2, suffix: '%', asc: false },
         ret1m: { label: '1개월 수익률 (%)', sub: '최근 1개월 수익률 비교', digits: 2, suffix: '%', asc: false },
@@ -1027,7 +1041,10 @@
       document.getElementById('barChartSubtitle').textContent = cfg.sub;
 
       const filtered = getFilteredBonds()
-        .filter(b => typeof b[m] === 'number' && (m !== 'fee' || b.fee > 0))
+        .filter(b => (m === 'net'
+          ? typeof b.ytm === 'number' && typeof b.fee === 'number' && b.fee > 0
+          : typeof b[m] === 'number' && (m !== 'fee' || b.fee > 0)))
+        .map(b => (m === 'net' ? { ...b, net: b.ytm - b.fee } : b))
         .sort((a, b) => cfg.asc ? a[m] - b[m] : b[m] - a[m]);
 
       if (barChart) barChart.destroy();
@@ -1078,6 +1095,69 @@
       });
     }
 
+    function renderIssuerChips() {
+      const box = document.getElementById('issuerChips');
+      if (!box) return;
+      const q = state.searchQuery.trim().toLowerCase();
+      const counts = new Map();
+      state.bonds.forEach(b => {
+        if (state.maturityBucket !== 'all' && bucketOf(b.maturityYear) !== state.maturityBucket) return;
+        if (state.bondType !== 'all' && b.bondType !== state.bondType) return;
+        if (state.rating !== 'all' && b.rating !== state.rating) return;
+        if (q && !(b.name.toLowerCase().includes(q) || b.code.toLowerCase().includes(q) || b.issuer.toLowerCase().includes(q))) return;
+        counts.set(b.issuer, (counts.get(b.issuer) || 0) + 1);
+      });
+      const chip = (label, value, active, count) => `
+        <button type="button" data-issuer="${value}" class="issuer-chip rounded-full px-2.5 py-1 font-medium transition-colors ${
+          active ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        }">${label}${count !== undefined ? ` <span class="${active ? 'text-teal-100' : 'text-slate-400'}">${count}</span>` : ''}</button>`;
+      let html = chip('전체', 'all', state.issuerFilter === 'all');
+      [...counts.entries()]
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'))
+        .forEach(([issuer, count]) => {
+          html += chip(issuer.replace('자산운용', '').replace('투자신탁운용', ''), issuer, state.issuerFilter === issuer, count);
+        });
+      box.innerHTML = html;
+    }
+
+    function copySummary() {
+      const rows = getFilteredBonds();
+      if (!rows.length) {
+        showToast('복사할 종목이 없습니다.');
+        return;
+      }
+      const lines = [];
+      lines.push(`[만기매칭형 채권 ETF 요약] ${document.getElementById('snapshotDateLabel')?.textContent || ''} 기준 · ${rows.length}종`);
+      lines.push('');
+      rows.forEach((b, i) => {
+        const ytm = typeof b.ytm === 'number' ? `${b.ytm.toFixed(2)}%` : '미공시';
+        const net = typeof b.ytm === 'number' && typeof b.fee === 'number' && b.fee > 0 ? ` (보수차감 ${(b.ytm - b.fee).toFixed(2)}%)` : '';
+        const dur = typeof b.duration === 'number' ? `${b.duration.toFixed(2)}년` : '—';
+        const fee = typeof b.fee === 'number' && b.fee > 0 ? `${b.fee.toFixed(3)}%` : '—';
+        lines.push(`${i + 1}. ${b.name} (${b.code}) | 만기 ${b.maturityLabel} | YTM ${ytm}${net} | 듀레이션 ${dur} | 총보수 ${fee} | 순자산 ${Math.round(b.aum || 0).toLocaleString('ko-KR')}억원`);
+      });
+      lines.push('');
+      lines.push('※ YTM은 운용사 공식 페이지 고시값(보수·기타비용 차감 전, 연환산). 보수차감 = YTM − 총보수. 만기 수익률을 보장하지 않습니다.');
+      const text = lines.join('\n');
+      const done = () => showToast(`${rows.length}종 요약을 복사했습니다.`);
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, done) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) { showToast('복사에 실패했습니다.'); }
+      document.body.removeChild(ta);
+    }
+
     function rowHTML(b) {
       const typeColors = {
         '회사채': 'bg-indigo-50 text-indigo-700',
@@ -1097,7 +1177,8 @@
         : `<div class="tabular-nums font-semibold text-slate-800">${b.maturityLabel}</div><div class="tabular-nums text-[10px] text-slate-400">잔존 약 ${rem.years.toFixed(1)}년</div>`;
 
       const ytmCell = typeof b.ytm === 'number'
-        ? `<div class="tabular-nums font-bold text-indigo-700">${b.ytm.toFixed(2)}%</div><div class="text-[10px] text-slate-400">${b.ytmNote || ''}</div>`
+        ? `<div class="tabular-nums font-bold text-indigo-700">${b.ytm.toFixed(2)}%</div><div class="text-[10px] text-slate-400">${b.ytmNote || ''}</div>
+           ${typeof b.fee === 'number' && b.fee > 0 ? `<div class="tabular-nums text-[10px] font-medium text-emerald-700" title="공식 YTM에서 총보수만 뺀 값(기타비용·세전)">실질 ${(b.ytm - b.fee).toFixed(2)}%</div>` : ''}`
         : `<div class="text-slate-400">—</div><div class="text-[10px] text-slate-400">${b.ytmNote || '미확인'}</div>`;
 
       const durCell = typeof b.duration === 'number'
@@ -1114,7 +1195,11 @@
       return `
         <tr data-code="${b.code}" class="cursor-pointer transition-colors ${trCls}">
           <td class="whitespace-nowrap px-4 py-3">
-            <div class="flex items-center font-bold text-slate-900">${b.name}${newBadge}</div>
+            <div class="flex items-center font-bold text-slate-900">
+              ${b.officialUrl
+                ? `<a href="${b.officialUrl}" target="_blank" rel="noopener noreferrer" title="운용사 공식 페이지에서 YTM·듀레이션 직접 검산" class="group inline-flex items-center gap-1 text-slate-900 hover:text-teal-700 hover:underline">${b.name}<i data-lucide="external-link" class="h-3 w-3 text-slate-300 group-hover:text-teal-600"></i></a>`
+                : `<span>${b.name}</span>`}${newBadge}
+            </div>
             <div class="mt-0.5 text-[11px] text-slate-500">${b.code} · ${b.issuer}</div>
           </td>
           <td class="whitespace-nowrap px-3 py-3 text-center">${matBadge}</td>
@@ -1163,6 +1248,7 @@
 
       if (state.viewMode === 'flat') {
         tbody.innerHTML = sortList(filtered).map(rowHTML).join('');
+        if (window.lucide) lucide.createIcons();
         return;
       }
 
@@ -1196,6 +1282,7 @@
         html += group.map(rowHTML).join('');
       });
       tbody.innerHTML = html;
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderSimulator() {
@@ -1292,10 +1379,12 @@
       });
       renderBar();
       renderTable();
+      renderIssuerChips();
     }
 
     function renderAll() {
       updateKPIs();
+      renderIssuerChips();
       renderScatter();
       renderBar();
       renderTable();
@@ -1350,10 +1439,22 @@
         });
         renderBar();
         renderTable();
+        renderIssuerChips();
       });
 
       document.getElementById('ratingSelect').addEventListener('change', (ev) => {
         state.rating = ev.target.value;
+        renderBar();
+        renderTable();
+        renderIssuerChips();
+      });
+
+      document.getElementById('issuerChips').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button[data-issuer]');
+        if (!btn) return;
+        const val = btn.dataset.issuer;
+        state.issuerFilter = state.issuerFilter === val ? 'all' : val;
+        renderIssuerChips();
         renderBar();
         renderTable();
       });
@@ -1401,6 +1502,7 @@
         state.searchQuery = ev.target.value;
         renderBar();
         renderTable();
+        renderIssuerChips();
       });
 
       document.querySelectorAll('th[data-sort]').forEach(th => {
@@ -1435,6 +1537,7 @@
       });
 
       document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+      document.getElementById('copySummaryBtn').addEventListener('click', copySummary);
       document.getElementById('openEditModalBtn').addEventListener('click', openEditModal);
       document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
       document.getElementById('cancelModalBtn').addEventListener('click', closeEditModal);

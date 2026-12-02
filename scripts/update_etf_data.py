@@ -23,6 +23,7 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT_PATH = ROOT / "data" / "etf_snapshot.json"
+OVERRIDES_PATH = ROOT / "data" / "official_overrides.json"
 INDEX_HTML_PATH = ROOT / "index.html"
 
 HEADERS = {
@@ -300,6 +301,34 @@ OFFICIAL_OK = "ok"
 OFFICIAL_NO_SOURCE = "no_source"
 OFFICIAL_FETCH_FAILED = "fetch_failed"
 
+def parse_rise(text: str) -> Dict[str, Any]:
+    """KB자산운용 RISE 상품 페이지 상단 고시 한 줄.
+    '2026. 12. 01 기준 ETF YTM: 4.12, 듀레이션: 0.91'
+    한 줄에서만 읽는다(다른 숫자·표와 섞이지 않게)."""
+    out: Dict[str, Any] = {}
+    m = re.search(
+        r"(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\s*기준\s*ETF\s*YTM\s*:\s*([0-9]{1,2}(?:\.[0-9]{1,3})?)\s*,\s*"
+        r"듀레이션\s*:\s*(-?[0-9]{1,2}(?:\.[0-9]{1,3})?)",
+        text,
+    )
+    if m:
+        out["ytm"] = to_float(m.group(4))
+        out["duration"] = to_float(m.group(5))
+        out["date"] = f"{m.group(1)}.{int(m.group(2)):02d}.{int(m.group(3)):02d}"
+    return out
+
+
+def fetch_rise_official(url: str) -> Tuple[Optional[Dict[str, Any]], str]:
+    text = get_text_with_repair(url)
+    if not text:
+        return None, OFFICIAL_FETCH_FAILED
+    parsed = parse_rise(text)
+    if not parsed:
+        # RISE 합성 CD ETF는 YTM·듀레이션을 고시하지 않는다(고시 없음이 확인된 경우).
+        return None, OFFICIAL_NO_SOURCE
+    return parsed, OFFICIAL_OK
+
+
 def fetch_ace_official(fund_id: str) -> Tuple[Optional[Dict[str, Any]], str]:
     """한국투자 ACE 공식 YTM/듀레이션 API (조회 실패와 미공시를 구분)."""
     base = "https://papi.aceetf.co.kr/api/funds/"
@@ -340,6 +369,10 @@ def resolve_official(
         if m:
             return fetch_ace_official(m.group(1))
         return None, OFFICIAL_NO_SOURCE
+
+    # KB자산운용 RISE: 공식 상품 페이지 고시 한 줄
+    if "KB자산운용" in issuer:
+        return fetch_rise_official(url)
 
     if not url:
         # 공식 출처 자체가 없는 종목(합성 ETF 등)
@@ -406,12 +439,45 @@ def market_reference_date(
     return max(candidates) if candidates else None
 
 
+def load_overrides(kind: str) -> Dict[str, Dict[str, Any]]:
+    """브라우저로 직접 확인한 공식 값(러너에서 차단되는 종목 보완용)."""
+    try:
+        if not OVERRIDES_PATH.exists():
+            return {}
+        data = json.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))
+        out = data.get(kind) or {}
+        return out if isinstance(out, dict) else {}
+    except Exception as exc:
+        log(f"[WARN] overrides load failed: {exc}")
+        return {}
+
+
+def apply_override_etf(updated: Dict[str, Any], override: Optional[Dict[str, Any]]) -> bool:
+    """공식 직접 조회가 실패했을 때만 쓰는 보완값(직접 조회 성공 시에는 호출되지 않음)."""
+    if not override:
+        return False
+    ytm = to_float(override.get("ytm"))
+    dur = to_float(override.get("duration"))
+    as_of = override.get("asOf")
+    if ytm is not None and 0.5 <= ytm <= 15.0:
+        updated["ytm"] = round(ytm, 3)
+    if dur is not None and 0.001 <= dur <= 30.0:
+        updated["duration"] = round(dur, 3)
+        updated["durationNote"] = "공식"
+    if as_of:
+        updated["asOf"] = as_of
+    if override.get("source"):
+        updated["officialUrl"] = override["source"]
+    return ytm is not None or dur is not None
+
+
 def update_single_etf(
     etf: Dict[str, Any],
     samsung: Dict[str, Dict[str, Any]],
     naver: Dict[str, Dict[str, Any]],
     resolved: Optional[Tuple[Optional[Dict[str, Any]], str]] = None,
     reference_date: Optional[str] = None,
+    override: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     updated = dict(etf)
     if resolved is None:
@@ -420,6 +486,7 @@ def update_single_etf(
         official, status = resolved
 
     notes: List[str] = []
+    used_override = False
     if official:
         ytm = official.get("ytm")
         dur = official.get("duration")
@@ -453,6 +520,11 @@ def update_single_etf(
             notes.append(f"변동 없음(기준일 {updated.get('asOf')} 유지)")
     else:
         notes.append("공식 출처 미확인 → 기존 값 보존")
+        if status == OFFICIAL_FETCH_FAILED and apply_override_etf(updated, override):
+            used_override = True
+            notes.append(
+                f"직접 확인값 적용 → YTM={updated.get('ytm')}, Dur={updated.get('duration')}, 기준일={updated.get('asOf')}"
+            )
 
     market = naver.get(etf["code"])
     if market:
@@ -481,7 +553,7 @@ def update_single_etf(
             )
         else:
             notes.append(f"공식 YTM 미공시(합성) · 시장 기준일 없음 → 기준일 {prev} 유지")
-    elif official is None and status == OFFICIAL_FETCH_FAILED:
+    elif official is None and status == OFFICIAL_FETCH_FAILED and not used_override:
         notes.append(f"공식 출처 조회 실패 → 기존 값·기준일({updated.get('asOf')}) 보존")
 
     log(f"[{'OK' if market or (official and official.get('ytm')) else 'KEEP'}] "
@@ -629,6 +701,7 @@ def main() -> None:
 
     samsung = fetch_samsung_ytm()
     naver = fetch_naver_market()
+    overrides = load_overrides("etfs")
     log(f"[INFO] sources: samsung={len(samsung)}건, naver={len(naver)}건")
 
     data["rates"] = update_rates(data.get("rates", {}))
@@ -642,7 +715,7 @@ def main() -> None:
     log(f"[INFO] market reference date: {reference_date}")
 
     data["etfs"] = [
-        update_single_etf(item, samsung, naver, res, reference_date)
+        update_single_etf(item, samsung, naver, res, reference_date, overrides.get(item["code"]))
         for item, res in zip(data.get("etfs", []), resolved)
     ]
     data["updatedAt"] = today_str

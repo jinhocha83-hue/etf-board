@@ -19,6 +19,7 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT_PATH = ROOT / "data" / "maturity_bonds.json"
+OVERRIDES_PATH = ROOT / "data" / "official_overrides.json"
 BONDS_HTML_PATH = ROOT / "bonds.html"
 NAVER_ETF_API = "https://finance.naver.com/api/sise/etfItemList.nhn"
 HEADERS = {
@@ -95,6 +96,17 @@ def get_text(url: str) -> Optional[str]:
         resp.raise_for_status()
         resp.encoding = resp.apparent_encoding or "utf-8"
         return BeautifulSoup(resp.text, "lxml").get_text(" ", strip=True)
+    except Exception as exc:
+        log(f"[WARN] Fetch failed for {url}: {exc}")
+        return None
+
+
+def get_html(url: str) -> Optional[str]:
+    try:
+        resp = SESSION.get(url, timeout=TIMEOUT)
+        resp.raise_for_status()
+        resp.encoding = resp.apparent_encoding or "utf-8"
+        return resp.text
     except Exception as exc:
         log(f"[WARN] Fetch failed for {url}: {exc}")
         return None
@@ -188,6 +200,76 @@ def fetch_ace_ytm(fund_id: str) -> Optional[Dict[str, Any]]:
     return {"ytm": ytm, "duration": dur, "date": dotted(data.get("std_DT"))}
 
 
+# ---------------------------------------------------------------- HANARO
+# NH-Amundi(HANARO)는 상품 페이지가 JS로 그려지지만, 페이지가 직접 호출하는
+# 공식 JSON API가 있다. 화면 파싱 대신 이 API의 명시 필드만 쓴다(오독 방지).
+HANARO_API = "https://www.hanaroetf.com/api/v1/fund/{uid}/get-duration-and-ytm?uid={uid}"
+HANARO_BASE_DATE_CACHE: Dict[str, Optional[str]] = {}
+
+
+def fetch_hanaro_base_date(uid: str) -> Optional[str]:
+    """상품 페이지가 고시하는 최신 기준일(maxBaseDate)."""
+    if uid in HANARO_BASE_DATE_CACHE:
+        return HANARO_BASE_DATE_CACHE[uid]
+    html = get_html(f"https://www.hanaroetf.com/fund/{uid}")
+    date = None
+    if html:
+        m = re.search(r'data-target="maxBaseDate"\s+value="(\d{4}\.\d{2}\.\d{2})"', html)
+        if m:
+            date = dotted(m.group(1))
+    HANARO_BASE_DATE_CACHE[uid] = date
+    return date
+
+
+def fetch_hanaro_ytm(uid: str) -> Optional[Dict[str, Any]]:
+    """HANARO 공식 YTM·듀레이션 API. 값이 없으면 None(미공시)."""
+    data = get_json(HANARO_API.format(uid=uid), referer=f"https://www.hanaroetf.com/fund/{uid}")
+    if data is None:
+        return None
+    ytm = to_float(data.get("fundYtm"))
+    dur = to_float(data.get("duration"))
+    # 방어: 문자열 고시값과 숫자가 어긋나면 신뢰하지 않는다.
+    ytm_str = to_float(data.get("fundYtmString"))
+    if ytm is not None and ytm_str is not None and abs(ytm - ytm_str) > 0.011:
+        log(f"[WARN] HANARO {uid} YTM mismatch: {ytm} vs {data.get('fundYtmString')}")
+        ytm = None
+    dur_str = to_float(data.get("durationString"))
+    if dur is not None and dur_str is not None and abs(dur - dur_str) > 0.011:
+        log(f"[WARN] HANARO {uid} duration mismatch: {dur} vs {data.get('durationString')}")
+        dur = None
+    if ytm is None and dur is None:
+        return None
+    return {"ytm": ytm, "duration": dur, "date": fetch_hanaro_base_date(uid)}
+
+
+# ------------------------------------------------------------------ RISE
+# KB자산운용(RISE) 상품 페이지 상단에는
+#   "2026. 12. 01 기준 ETF YTM: 4.12, 듀레이션: 0.91"
+# 형태로 고시된다. 이 한 줄에서만 값을 읽고, 없으면 미공시로 둔다.
+RISE_PRODUCT_BY_CODE = {
+    "0269M0": "44L3",
+    "477080": "44G4",
+}
+RISE_YTM_RE = re.compile(
+    r"(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\s*기준\s*ETF\s*YTM\s*:\s*([0-9]{1,2}(?:\.[0-9]{1,3})?)\s*,\s*"
+    r"듀레이션\s*:\s*(-?[0-9]{1,2}(?:\.[0-9]{1,3})?)"
+)
+
+
+def fetch_rise_product(product_id: str) -> Optional[Dict[str, Any]]:
+    text = get_text(f"https://kbam.co.kr/products/{product_id}")
+    if not text:
+        return None
+    m = RISE_YTM_RE.search(text)
+    if not m:
+        return None
+    return {
+        "ytm": to_float(m.group(4)),
+        "duration": to_float(m.group(5)),
+        "date": f"{m.group(1)}.{int(m.group(2)):02d}.{int(m.group(3)):02d}",
+    }
+
+
 def fetch_official_page(url: str) -> Optional[Dict[str, Any]]:
     text = get_text(url)
     if not text:
@@ -211,6 +293,23 @@ def resolve_official(bond: Dict[str, Any], samsung: Dict[str, Dict[str, Any]]) -
     if "삼성" in issuer and code in samsung:
         return samsung[code]
     url = bond.get("officialUrl")
+    if "NH-Amundi" in issuer or code in ("0123S0", "0091M0", "448490"):
+        # HANARO는 공식 API(uid=상품 페이지 경로)로만 읽는다.
+        m = re.search(r"/fund/([A-Z0-9]+)", url or "")
+        uid = m.group(1) if m else {
+            "0123S0": "BB6BC368BE7143F3",
+            "0091M0": "B3434986E5DB4480",
+            "448490": "F48E876CB3034394",
+        }.get(code)
+        if uid:
+            return fetch_hanaro_ytm(uid)
+        return None
+    if "KB자산운용" in issuer or code in RISE_PRODUCT_BY_CODE:
+        m = re.search(r"kbam\.co\.kr/products/([A-Z0-9]+)", url or "")
+        pid = m.group(1) if m else RISE_PRODUCT_BY_CODE.get(code)
+        if pid:
+            return fetch_rise_product(pid)
+        return None
     if not url:
         return None
     if "한국투자" in issuer:
@@ -223,6 +322,44 @@ def resolve_official(bond: Dict[str, Any], samsung: Dict[str, Dict[str, Any]]) -
         # 실패하면 기존 검증 값을 그대로 보존한다.
         return fetch_official_page(url)
     return fetch_official_page(url)
+
+
+def load_overrides(kind: str) -> Dict[str, Dict[str, Any]]:
+    """브라우저로 직접 확인한 공식 값(차단 종목 보완용)."""
+    try:
+        if not OVERRIDES_PATH.exists():
+            return {}
+        data = json.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))
+        out = data.get(kind) or {}
+        return out if isinstance(out, dict) else {}
+    except Exception as exc:
+        log(f"[WARN] overrides load failed: {exc}")
+        return {}
+
+
+def apply_override(bond: Dict[str, Any], override: Optional[Dict[str, Any]]) -> bool:
+    """공식 직접 조회 실패 시에만 쓰는 보완값. 적용했으면 True."""
+    if not override:
+        return False
+    ytm = to_float(override.get("ytm"))
+    dur = to_float(override.get("duration"))
+    as_of = override.get("asOf")
+    note_date = as_of[2:] if as_of else None
+    changed = False
+    if ytm is not None and 1.0 <= ytm <= 15.0 and bond.get("ytm") != round(ytm, 2):
+        bond["ytm"] = round(ytm, 2)
+        changed = True
+    if dur is not None and 0.001 <= dur <= 30.0 and bond.get("duration") != round(dur, 2):
+        bond["duration"] = round(dur, 2)
+        changed = True
+    if ytm is not None:
+        bond["ytmNote"] = f"{note_date} 공식" if note_date else "공식"
+    if dur is not None:
+        bond["durNote"] = f"{note_date} 공식" if note_date else "공식"
+    if override.get("source"):
+        bond["officialUrl"] = override["source"]
+    log(f"[OVERRIDE] {bond['name']} ({bond['code']}): YTM={bond.get('ytm')} Dur={bond.get('duration')} 기준일={as_of} (직접 확인값)")
+    return changed
 
 
 def main() -> None:
@@ -238,6 +375,7 @@ def main() -> None:
 
     samsung = fetch_samsung_ytm()
     log(f"[INFO] Samsung official YTM rows: {len(samsung)}")
+    overrides = load_overrides("bonds")
 
     updated_bonds: List[Dict[str, Any]] = []
     for live in live_list:
@@ -273,7 +411,6 @@ def main() -> None:
             ytm = official.get("ytm")
             dur = official.get("duration")
             src_date = official.get("date")
-            # 기준일 표기: 출처 고시일(없으면 기존 표기 유지). 오늘 날짜로 임의 대체하지 않는다.
             note_date = src_date[2:] if src_date else None
             if ytm is not None and 1.0 <= ytm <= 15.0:
                 ytm = round(ytm, 2)
@@ -283,14 +420,20 @@ def main() -> None:
                     b["ytmNote"] = f"{note_date} 공식"
                 elif not b.get("ytmNote"):
                     b["ytmNote"] = "공식"
+            elif not b.get("ytm"):
+                # 운용사가 YTM을 고시하지 않는 종목(합성 ETF, 만기 임박 상품 등)
+                b["ytmNote"] = "공식 미공시"
             if dur is not None and 0.001 <= dur <= 30.0:
                 dur = round(dur, 2)
                 if b.get("duration") != dur:
                     b["duration"] = dur
                 if note_date:
                     b["durNote"] = f"{note_date} 공식"
-                elif not b.get("durNote"):
+                elif b.get("durNote") in (None, "", "미확인") or "FunETF" in str(b.get("durNote")):
                     b["durNote"] = "공식"
+
+        else:
+            apply_override(b, overrides.get(code))
 
         updated_bonds.append(b)
 
