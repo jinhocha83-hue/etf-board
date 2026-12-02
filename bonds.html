@@ -228,7 +228,7 @@
 
         <!-- 운용사 필터 칩 -->
         <div class="flex flex-wrap items-center gap-1.5 text-xs">
-          <span class="mr-1 text-[11px] font-semibold text-slate-400">운용사</span>
+          <span class="mr-1 text-[11px] font-semibold text-slate-400">브랜드</span>
           <div id="issuerChips" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
       </div>
@@ -794,7 +794,7 @@
       sortKey: 'maturityDate',
       sortDir: 'asc',
       barMetric: 'ytm',
-      issuerFilter: 'all',
+      brandFilter: 'all',
       simAmount: 5000,
       simTaxFree: false,
       selectedCode: null
@@ -863,7 +863,7 @@
         if (state.maturityBucket !== 'all' && bucketOf(b.maturityYear) !== state.maturityBucket) return false;
         if (state.bondType !== 'all' && b.bondType !== state.bondType) return false;
         if (state.rating !== 'all' && b.rating !== state.rating) return false;
-        if (state.issuerFilter !== 'all' && b.issuer !== state.issuerFilter) return false;
+        if (state.brandFilter !== 'all' && brandOf(b) !== state.brandFilter) return false;
         if (!q) return true;
         return b.name.toLowerCase().includes(q) || b.code.toLowerCase().includes(q) || b.issuer.toLowerCase().includes(q);
       });
@@ -1095,7 +1095,11 @@
       });
     }
 
-    function renderIssuerChips() {
+    function brandOf(b) {
+      return (b.name || '').split(' ')[0];
+    }
+
+    function renderBrandChips() {
       const box = document.getElementById('issuerChips');
       if (!box) return;
       const q = state.searchQuery.trim().toLowerCase();
@@ -1105,17 +1109,18 @@
         if (state.bondType !== 'all' && b.bondType !== state.bondType) return;
         if (state.rating !== 'all' && b.rating !== state.rating) return;
         if (q && !(b.name.toLowerCase().includes(q) || b.code.toLowerCase().includes(q) || b.issuer.toLowerCase().includes(q))) return;
-        counts.set(b.issuer, (counts.get(b.issuer) || 0) + 1);
+        const br = brandOf(b);
+        counts.set(br, (counts.get(br) || 0) + 1);
       });
       const chip = (label, value, active, count) => `
-        <button type="button" data-issuer="${value}" class="issuer-chip rounded-full px-2.5 py-1 font-medium transition-colors ${
+        <button type="button" data-brand="${value}" class="brand-chip rounded-full px-2.5 py-1 font-semibold transition-colors ${
           active ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
         }">${label}${count !== undefined ? ` <span class="${active ? 'text-teal-100' : 'text-slate-400'}">${count}</span>` : ''}</button>`;
-      let html = chip('전체', 'all', state.issuerFilter === 'all');
+      let html = chip('전체', 'all', state.brandFilter === 'all');
       [...counts.entries()]
         .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'))
-        .forEach(([issuer, count]) => {
-          html += chip(issuer.replace('자산운용', '').replace('투자신탁운용', ''), issuer, state.issuerFilter === issuer, count);
+        .forEach(([brand, count]) => {
+          html += chip(brand, brand, state.brandFilter === brand, count);
         });
       box.innerHTML = html;
     }
@@ -1379,12 +1384,12 @@
       });
       renderBar();
       renderTable();
-      renderIssuerChips();
+      renderBrandChips();
     }
 
     function renderAll() {
       updateKPIs();
-      renderIssuerChips();
+      renderBrandChips();
       renderScatter();
       renderBar();
       renderTable();
@@ -1439,22 +1444,22 @@
         });
         renderBar();
         renderTable();
-        renderIssuerChips();
+        renderBrandChips();
       });
 
       document.getElementById('ratingSelect').addEventListener('change', (ev) => {
         state.rating = ev.target.value;
         renderBar();
         renderTable();
-        renderIssuerChips();
+        renderBrandChips();
       });
 
       document.getElementById('issuerChips').addEventListener('click', (ev) => {
-        const btn = ev.target.closest('button[data-issuer]');
+        const btn = ev.target.closest('button[data-brand]');
         if (!btn) return;
-        const val = btn.dataset.issuer;
-        state.issuerFilter = state.issuerFilter === val ? 'all' : val;
-        renderIssuerChips();
+        const val = btn.dataset.brand;
+        state.brandFilter = state.brandFilter === val ? 'all' : val;
+        renderBrandChips();
         renderBar();
         renderTable();
       });
@@ -1502,7 +1507,7 @@
         state.searchQuery = ev.target.value;
         renderBar();
         renderTable();
-        renderIssuerChips();
+        renderBrandChips();
       });
 
       document.querySelectorAll('th[data-sort]').forEach(th => {
