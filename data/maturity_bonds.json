@@ -102,8 +102,8 @@
       "name": "HK 26-12 회사채(AA-이상)액티브",
       "issuer": "흥국자산운용",
       "maturityYear": 2026,
-      "maturityLabel": "2026.12 예정",
-      "maturityDate": "2026-12-15",
+      "maturityLabel": "2026.12.24",
+      "maturityDate": "2026-12-24",
       "bondType": "회사채",
       "rating": "AA-이상",
       "price": 102665,
@@ -119,7 +119,8 @@
       "durNote": "FunETF 26.09",
       "officialUrl": null,
       "funUrl": "https://www.funetf.co.kr/product/etf/view/KR70000Y0004",
-      "isNew": false
+      "isNew": false,
+      "maturityNote": "운용사 공시 존속기한(12.22 상장폐지·12.18 최종매매)"
     },
     {
       "code": "480260",
