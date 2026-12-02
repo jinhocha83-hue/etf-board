@@ -4,6 +4,8 @@
 - 시세·기준가(NAV)·순자산·3개월 수익률은 네이버 금융 ETF 목록에서 일괄 갱신
 - KOFR은 한국예탁결제원 공식 서비스(callServletService)에서 직접 수집
 - 기준일(asOf)은 '오늘 날짜'가 아니라 각 출처가 고시한 기준일을 그대로 사용
+  · 공식 YTM이 원래 없는 합성 ETF는 시세·순자산이 갱신되면 정상 파싱된 시장 기준일(보통 전영업일)로 보완
+  · 공식 출처 조회가 실패한 종목은 기존 검증 값과 기준일을 그대로 보존
 - GitHub Actions에서 매일 평일 오전 9시(KST) 자동 실행
 """
 import datetime as dt
@@ -14,7 +16,7 @@ import ssl
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 from bs4 import BeautifulSoup
@@ -221,19 +223,6 @@ def fetch_samsung_ytm() -> Dict[str, Dict[str, Any]]:
     return out
 
 
-def fetch_ace_ytm(fund_id: str) -> Optional[Dict[str, Any]]:
-    """한국투자 ACE 공식 YTM/듀레이션 API."""
-    base = "https://papi.aceetf.co.kr/api/funds/"
-    data = get_json(base + fund_id + "/ytmcalc", referer="https://www.aceetf.co.kr/")
-    if not data:
-        return None
-    ytm = to_float(data.get("ytm"))
-    dur = to_float(data.get("duration"))
-    if ytm is None and dur is None:
-        return None
-    return {"ytm": ytm, "duration": dur, "date": dotted(data.get("std_DT"))}
-
-
 def parse_hana(text: str) -> Dict[str, Any]:
     """하나자산운용 1Q ETF 공식 페이지."""
     out: Dict[str, Any] = {}
@@ -303,13 +292,33 @@ def parse_tiger(text: str) -> Dict[str, Any]:
 TIGER_PRIMARY = "https://investments.miraeasset.com{path}"
 TIGER_ALT = "https://www.tigeretf.com{path}"
 
+# 공식 출처 조회 결과 구분
+# - OK:            공식 값(또는 출처 고시 기준일)을 확보
+# - NO_SOURCE:     합성 ETF 등 원래 공식 YTM·듀레이션이 없는 종목 → 시세 기준일로 보완
+# - FETCH_FAILED:  403·타임아웃 등으로 조회 실패 → 기존 검증 값·기준일 보존
+OFFICIAL_OK = "ok"
+OFFICIAL_NO_SOURCE = "no_source"
+OFFICIAL_FETCH_FAILED = "fetch_failed"
+
+def fetch_ace_official(fund_id: str) -> Tuple[Optional[Dict[str, Any]], str]:
+    """한국투자 ACE 공식 YTM/듀레이션 API (조회 실패와 미공시를 구분)."""
+    base = "https://papi.aceetf.co.kr/api/funds/"
+    data = get_json(base + fund_id + "/ytmcalc", referer="https://www.aceetf.co.kr/")
+    if data is None:
+        return None, OFFICIAL_FETCH_FAILED
+    ytm = to_float(data.get("ytm"))
+    dur = to_float(data.get("duration"))
+    if ytm is None and dur is None:
+        return None, OFFICIAL_NO_SOURCE
+    return {"ytm": ytm, "duration": dur, "date": dotted(data.get("std_DT"))}, OFFICIAL_OK
+
 
 def resolve_official(
     etf: Dict[str, Any],
     samsung: Dict[str, Dict[str, Any]],
     naver: Dict[str, Dict[str, Any]],
-) -> Optional[Dict[str, Any]]:
-    """종목별 공식 YTM·듀레이션 출처를 찾아 반환한다."""
+) -> Tuple[Optional[Dict[str, Any]], str]:
+    """종목별 공식 YTM·듀레이션 출처를 찾아 (값, 조회상태)로 반환한다."""
     code = etf["code"]
     issuer = etf.get("issuer") or ""
     url = etf.get("officialUrl")
@@ -318,29 +327,39 @@ def resolve_official(
     if "삼성" in issuer:
         data = samsung.get(code)
         if data:
-            return data
+            return data, OFFICIAL_OK
+        if not samsung:
+            # API 자체가 응답하지 않음 → 기존 값 보존 대상
+            return None, OFFICIAL_FETCH_FAILED
+        # API는 정상인데 목록에 없는 종목 = 공식 YTM을 고시하지 않는 합성 ETF
+        return None, OFFICIAL_NO_SOURCE
 
     # 한국투자 ACE: 공식 API
     if "한국투자" in issuer:
         m = re.search(r"/fund/([A-Z0-9]+)", url or "")
         if m:
-            data = fetch_ace_ytm(m.group(1))
-            if data:
-                return data
-        return None
+            return fetch_ace_official(m.group(1))
+        return None, OFFICIAL_NO_SOURCE
 
     if not url:
-        return None
+        # 공식 출처 자체가 없는 종목(합성 ETF 등)
+        return None, OFFICIAL_NO_SOURCE
 
     # 1Q(하나)
     if "하나자산운용" in issuer:
         text = get_text_with_repair(url)
-        return parse_hana(text) if text else None
+        if not text:
+            return None, OFFICIAL_FETCH_FAILED
+        parsed = parse_hana(text)
+        return parsed, OFFICIAL_OK if parsed else OFFICIAL_FETCH_FAILED
 
     # 키움
     if "키움" in issuer:
         text = get_text_with_repair(url)
-        return parse_kiwoom(text) if text else None
+        if not text:
+            return None, OFFICIAL_FETCH_FAILED
+        parsed = parse_kiwoom(text)
+        return parsed, OFFICIAL_OK if parsed else OFFICIAL_FETCH_FAILED
 
     # 미래에셋 TIGER: 공식 도메인 → 대체 도메인 순으로 시도
     if "미래에셋" in issuer:
@@ -351,13 +370,13 @@ def resolve_official(
             if text:
                 parsed = parse_tiger(text)
                 if parsed.get("ytm") is not None or parsed.get("duration") is not None:
-                    return parsed
-        return None
+                    return parsed, OFFICIAL_OK
+        return None, OFFICIAL_FETCH_FAILED
 
     # 그 외 운용사: 공식 페이지 텍스트에서 일반 패턴으로 시도
     text = get_text_with_repair(url)
     if not text:
-        return None
+        return None, OFFICIAL_FETCH_FAILED
     out: Dict[str, Any] = {}
     m = re.search(r"YTM\s*(?:\(연환산\))?\s*[:：]?\s*([0-9]{1,2}\.[0-9]{1,3})\s*%", text)
     if m:
@@ -368,19 +387,37 @@ def resolve_official(
     m = re.search(r"기준일\s*[:：]?\s*(\d{4}[-.]\d{2}[-.]\d{2})", text)
     if m:
         out["date"] = dotted(m.group(1))
-    return out or None
+    return (out, OFFICIAL_OK) if out else (None, OFFICIAL_FETCH_FAILED)
 
 
 # ------------------------------------------------------------------- update
+
+DATE_RE = re.compile(r"\d{4}\.\d{2}\.\d{2}")
+
+
+def market_reference_date(
+    official_dates: List[Optional[str]],
+    cd91_date: Optional[str],
+) -> Optional[str]:
+    """이번 실행에서 정상 파싱된 공식 기준일 · CD91 고시일 중 최신 날짜(보통 전영업일)."""
+    candidates = [d for d in official_dates if d and DATE_RE.fullmatch(d)]
+    if cd91_date and DATE_RE.fullmatch(cd91_date):
+        candidates.append(cd91_date)
+    return max(candidates) if candidates else None
 
 
 def update_single_etf(
     etf: Dict[str, Any],
     samsung: Dict[str, Dict[str, Any]],
     naver: Dict[str, Dict[str, Any]],
+    resolved: Optional[Tuple[Optional[Dict[str, Any]], str]] = None,
+    reference_date: Optional[str] = None,
 ) -> Dict[str, Any]:
     updated = dict(etf)
-    official = resolve_official(etf, samsung, naver)
+    if resolved is None:
+        official, status = resolve_official(etf, samsung, naver)
+    else:
+        official, status = resolved
 
     notes: List[str] = []
     if official:
@@ -405,6 +442,9 @@ def update_single_etf(
         if source_date:
             # 출처가 고시한 기준일을 그대로 쓴다(오늘 날짜로 덮어쓰지 않음)
             updated["asOf"] = source_date
+        elif reference_date and str(reference_date) >= str(updated.get("asOf") or ""):
+            # 값을 오늘 확인했으나 출처가 기준일을 함께 고시하지 않은 경우
+            updated["asOf"] = reference_date
         if changed:
             notes.append(
                 f"YTM={updated.get('ytm')}, Dur={updated.get('duration')}, 기준일={updated.get('asOf')}"
@@ -429,6 +469,20 @@ def update_single_etf(
         notes.append("시세/순자산 갱신")
     elif official and official.get("nav"):
         updated["nav"] = round(float(official["nav"]), 2)
+
+    # 공식 YTM이 원래 없는 종목(합성 ETF 등)이라도 네이버 시세·순자산이 갱신되면
+    # 기준일이 과거에 멈추지 않도록 정상 파싱된 시장 기준일(보통 전영업일)로 보완한다.
+    if official is None and market and status == OFFICIAL_NO_SOURCE:
+        prev = updated.get("asOf")
+        if reference_date and str(reference_date) >= str(prev or ""):
+            updated["asOf"] = reference_date
+            notes.append(
+                f"공식 YTM 미공시(합성) → 기준일 {prev} → {reference_date}(시세 기준)"
+            )
+        else:
+            notes.append(f"공식 YTM 미공시(합성) · 시장 기준일 없음 → 기준일 {prev} 유지")
+    elif official is None and status == OFFICIAL_FETCH_FAILED:
+        notes.append(f"공식 출처 조회 실패 → 기존 값·기준일({updated.get('asOf')}) 보존")
 
     log(f"[{'OK' if market or (official and official.get('ytm')) else 'KEEP'}] "
         f"{etf['name']} ({etf['code']}): " + " · ".join(notes))
@@ -578,7 +632,19 @@ def main() -> None:
     log(f"[INFO] sources: samsung={len(samsung)}건, naver={len(naver)}건")
 
     data["rates"] = update_rates(data.get("rates", {}))
-    data["etfs"] = [update_single_etf(item, samsung, naver) for item in data.get("etfs", [])]
+
+    # 공식 출처를 종목별로 한 번만 조회해 두고, 정상 파싱된 기준일에서 시장 기준일을 만든다.
+    resolved = [resolve_official(item, samsung, naver) for item in data.get("etfs", [])]
+    reference_date = market_reference_date(
+        [official.get("date") for official, _status in resolved if official],
+        data.get("rates", {}).get("cd91Date"),
+    )
+    log(f"[INFO] market reference date: {reference_date}")
+
+    data["etfs"] = [
+        update_single_etf(item, samsung, naver, res, reference_date)
+        for item, res in zip(data.get("etfs", []), resolved)
+    ]
     data["updatedAt"] = today_str
 
     tmp_path = SNAPSHOT_PATH.with_suffix(".json.tmp")
