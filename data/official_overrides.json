@@ -1,48 +1,48 @@
 {
   "_note": "GitHub Actions 러너에서 403/접속 차단으로 직접 못 읽는 종목만 담는 보완 파일. 값은 국내 회선 브라우저로 운용사 공식 상품 페이지에서 직접 확인한 것만 적는다. 스크립트는 '공식 페이지 직접 조회가 실패했을 때'만 이 값을 쓰고, 직접 조회가 성공하면 항상 직접 조회 값을 우선한다.",
-  "updatedAt": "2026.12.02",
+  "updatedAt": "2026.12.07",
   "etfs": {
     "0043B0": {
-      "ytm": 3.66,
+      "ytm": 3.73,
       "duration": 0.13,
-      "asOf": "2026.12.01",
+      "asOf": "2026.12.04",
       "source": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR70043B0000",
-      "checkedAt": "2026.12.02"
+      "checkedAt": "2026.12.07"
     },
     "357870": {
-      "ytm": 3.4,
-      "asOf": "2026.12.01",
+      "ytm": 3.41,
+      "asOf": "2026.12.04",
       "source": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7357870005",
-      "checkedAt": "2026.12.02"
+      "checkedAt": "2026.12.07"
     },
     "475630": {
       "ytm": 3.97,
-      "asOf": "2026.12.01",
+      "asOf": "2026.12.04",
       "source": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7475630000",
-      "checkedAt": "2026.12.02"
+      "checkedAt": "2026.12.07"
     }
   },
   "bonds": {
     "480260": {
-      "ytm": 4.09,
-      "duration": 0.43,
-      "asOf": "2026.12.01",
+      "ytm": 4.12,
+      "duration": 0.42,
+      "asOf": "2026.12.04",
       "source": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7480260009",
-      "checkedAt": "2026.12.02"
+      "checkedAt": "2026.12.07"
     },
     "0094K0": {
-      "ytm": 4.57,
-      "duration": 1.87,
-      "asOf": "2026.12.01",
+      "ytm": 4.61,
+      "duration": 1.86,
+      "asOf": "2026.12.04",
       "source": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR70094K0007",
-      "checkedAt": "2026.12.02"
+      "checkedAt": "2026.12.07"
     },
     "0269M0": {
-      "ytm": 4.12,
-      "duration": 0.91,
-      "asOf": "2026.12.01",
+      "ytm": 4.11,
+      "duration": 0.9,
+      "asOf": "2026.12.04",
       "source": "https://kbam.co.kr/products/44L3",
-      "checkedAt": "2026.12.02"
+      "checkedAt": "2026.12.07"
     }
   }
 }
