@@ -1106,7 +1106,7 @@
               <div class="font-semibold text-slate-800">${fmtNum(e.fee, e.fee < 0.01 ? 4 : 3, '%')}</div>
               ${e.ter !== null ? `<div class="text-[10px] text-slate-400">TER ${e.ter.toFixed(4)}%</div>` : ''}
             </td>
-            <td class="tabular-nums whitespace-nowrap px-3 py-3 text-center text-[11px] text-slate-500">${e.asOf}</td>
+            <td class="tabular-nums whitespace-nowrap px-3 py-3 text-center text-[11px] text-slate-500">${e.asOf}${stalenessBadge(e)}</td>
             <td class="whitespace-nowrap px-4 py-3 text-center">
               <div class="flex items-center justify-center gap-1">${links.join('') || '—'}</div>
             </td>
@@ -1498,6 +1498,7 @@ async function loadRemoteSnapshotIfHosted() {
           if (payload.updatedAt) {
             const lbl = document.getElementById('snapshotDateLabel');
             if (lbl) lbl.textContent = payload.updatedAt;
+            state.snapshotUpdatedAt = payload.updatedAt;
           }
           // 배포본 스냅샷이 있으면 그 값을 우선 사용하고, 로컬 임시 수정본은 서버 기준으로 맞춘다.
           persistEtfs();
@@ -1506,6 +1507,29 @@ async function loadRemoteSnapshotIfHosted() {
       } catch (err) {
         // Fallback silently to embedded verified snapshot when opened locally
       }
+    }
+
+    // 기준일 경과 배지: asOf("2026.12.04")와 스냅샷 updatedAt("2026.12.10")의 차이(일)를 계산한다.
+    // refDateStr이 없거나 형식이 다르면 배지를 표시하지 않는다 (날짜를 추정하지 않는다).
+    function stalenessDays(asOf, refDateStr) {
+      if (!asOf || !refDateStr) return null;
+      const parse = (s) => {
+        const m = /^(\d{4})\.(\d{2})\.(\d{2})$/.exec(String(s).trim());
+        if (!m) return null;
+        return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+      };
+      const a = parse(asOf), r = parse(refDateStr);
+      if (a === null || r === null) return null;
+      return Math.round((r - a) / 86400000);
+    }
+
+    function stalenessBadge(e) {
+      const days = stalenessDays(e.asOf, state.snapshotUpdatedAt);
+      if (days === null || days < 3) return '';
+      if (days >= 7) {
+        return `<span class="ml-1 inline-flex items-center rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-red-700" title="기준일로부터 ${days}일 경과 — 공식 페이지에서 직접 확인이 필요합니다">기준일 경과 ${days}일</span>`;
+      }
+      return `<span class="ml-1 inline-flex items-center rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700" title="기준일로부터 ${days}일 경과 — 공식 페이지에서 직접 확인이 필요합니다">기준일 경과 ${days}일</span>`;
     }
 
     async function loadOtherBoardCount() {
