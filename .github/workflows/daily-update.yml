@@ -1,6 +1,6 @@
 name: Daily ETF board update
 
-# 평일 오전 9시(KST) = 00:00 UTC, 월~금
+# 평일 08:10 KST = 전날 23:10 UTC, 일~목(UTC) = 월~금(KST)
 on:
   schedule:
     - cron: "10 23 * * 0-4"
@@ -39,24 +39,17 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Run offline tests
+        run: python -m unittest discover -s tests -v
+
       - name: Update money market / CD ETF snapshot
         run: python scripts/update_etf_data.py
 
       - name: Update maturity-matching bond ETF snapshot
         run: python scripts/update_maturity_bonds.py
-        continue-on-error: true
 
-      - name: Validate JSON snapshots
-        run: |
-          python - <<'PY'
-          import json, pathlib
-          for path in ("data/etf_snapshot.json", "data/maturity_bonds.json"):
-              data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
-              key = "etfs" if "etf_snapshot" in path else "bonds"
-              rows = data.get(key, [])
-              print(f"{path}: updatedAt={data.get('updatedAt')} rows={len(rows)}")
-              assert rows, f"{path} has no rows"
-          PY
+      - name: Validate data contract
+        run: python scripts/validate_data.py
 
       - name: Commit and push changes
         run: |
