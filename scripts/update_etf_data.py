@@ -6,7 +6,7 @@
 - 기준일(asOf)은 '오늘 날짜'가 아니라 각 출처가 고시한 기준일을 그대로 사용
   · 공식 YTM이 원래 없는 합성 ETF는 시세·순자산이 갱신되면 정상 파싱된 시장 기준일(보통 전영업일)로 보완
   · 공식 출처 조회가 실패한 종목은 기존 검증 값과 기준일을 그대로 보존
-- GitHub Actions에서 매일 평일 오전 9시(KST) 자동 실행
+- GitHub Actions에서 매일 평일 08:10(KST) 자동 실행
 """
 import datetime as dt
 import json
@@ -23,77 +23,26 @@ from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT_PATH = ROOT / "data" / "etf_snapshot.json"
-OVERRIDES_PATH = ROOT / "data" / "official_overrides.json"
 INDEX_HTML_PATH = ROOT / "index.html"
 
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-    ),
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-    "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7",
-    "Upgrade-Insecure-Requests": "1",
-}
-TIMEOUT = 25
-
-SESSION = requests.Session()
-SESSION.headers.update(HEADERS)
-
-# ---------------------------------------------------------------- utilities
-
-
-def log(msg: str) -> None:
-    print(msg, flush=True)
-
-
-def dotted(ymd: Optional[str]) -> Optional[str]:
-    """'20261127' / '2026-11-27' / '2026.11.27' -> '2026.11.27'"""
-    if not ymd:
-        return None
-    s = str(ymd).strip()
-    m = re.fullmatch(r"(\d{4})[-.]?(\d{2})[-.]?(\d{2})", s)
-    if not m:
-        return None
-    return f"{m.group(1)}.{m.group(2)}.{m.group(3)}"
-
-
-def to_float(value: Any) -> Optional[float]:
-    if value is None or value == "":
-        return None
-    try:
-        return float(str(value).replace(",", "").strip())
-    except (TypeError, ValueError):
-        return None
+from common import (  # noqa: E402  (스크립트 직접 실행 기준 import)
+    HEADERS,
+    SESSION,
+    TIMEOUT,
+    dotted,
+    fetch_samsung_ytm,
+    get_json,
+    get_text,
+    load_overrides,
+    log,
+    to_float,
+)
+from common import sync_embedded_initial as _sync_embedded_initial  # noqa: E402
 
 
 def ymd_of_date() -> str:
     kst = dt.timezone(dt.timedelta(hours=9))
     return dt.datetime.now(kst).strftime("%Y.%m.%d")
-
-
-def get_json(url: str, referer: Optional[str] = None) -> Optional[Any]:
-    headers = {"Accept": "application/json, text/plain, */*"}
-    if referer:
-        headers["Referer"] = referer
-    try:
-        resp = SESSION.get(url, headers=headers, timeout=TIMEOUT)
-        resp.raise_for_status()
-        return resp.json()
-    except Exception as exc:
-        log(f"[WARN] JSON fetch failed for {url}: {exc}")
-        return None
-
-
-def get_text(url: str) -> Optional[str]:
-    try:
-        resp = SESSION.get(url, timeout=TIMEOUT)
-        resp.raise_for_status()
-        resp.encoding = resp.apparent_encoding or "utf-8"
-        return BeautifulSoup(resp.text, "lxml").get_text(" ", strip=True)
-    except Exception as exc:
-        log(f"[WARN] Fetch failed for {url}: {exc}")
-        return None
 
 
 # ------------------------------------------------------- certificate repair
@@ -204,23 +153,6 @@ def fetch_naver_market() -> Dict[str, Dict[str, Any]]:
             "aum": to_float(item.get("marketSum")),
             "name": str(item.get("itemname", "")).strip(),
         }
-    return out
-
-
-def fetch_samsung_ytm() -> Dict[str, Dict[str, Any]]:
-    """삼성자산운용 KODEX 공식 YTM/듀레이션 목록 API (전 종목)."""
-    url = "https://m.samsungfund.com/api/v1/kodex/ytm.do?pageRows=200"
-    payload = get_json(url, referer="https://m.samsungfund.com/etf/product/ytm.do")
-    if not payload:
-        return {}
-    out: Dict[str, Dict[str, Any]] = {}
-    for item in payload.get("ytmList", []) or []:
-        code = str(item.get("stkTicker", "")).strip()
-        ytm = to_float(item.get("ytm"))
-        dur = to_float(item.get("dur"))
-        if not code or (ytm is None and dur is None):
-            continue
-        out[code] = {"ytm": ytm, "duration": dur, "date": dotted(item.get("gijunYMD"))}
     return out
 
 
@@ -439,19 +371,6 @@ def market_reference_date(
     return max(candidates) if candidates else None
 
 
-def load_overrides(kind: str) -> Dict[str, Dict[str, Any]]:
-    """브라우저로 직접 확인한 공식 값(러너에서 차단되는 종목 보완용)."""
-    try:
-        if not OVERRIDES_PATH.exists():
-            return {}
-        data = json.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))
-        out = data.get(kind) or {}
-        return out if isinstance(out, dict) else {}
-    except Exception as exc:
-        log(f"[WARN] overrides load failed: {exc}")
-        return {}
-
-
 def apply_override_etf(updated: Dict[str, Any], override: Optional[Dict[str, Any]]) -> bool:
     """공식 직접 조회가 실패했을 때만 쓰는 보완값(직접 조회 성공 시에는 호출되지 않음)."""
     if not override:
@@ -661,32 +580,14 @@ def update_kofr(rates: Dict[str, Any]) -> Dict[str, Any]:
 
 # ------------------------------------------------- embedded snapshot sync
 
-INITIAL_BLOCK_RE = re.compile(
-    r"/\* BEGIN_GENERATED_INITIAL \*/\n(.*?)\n\s*/\* END_GENERATED_INITIAL \*/", re.S
-)
-
 
 def sync_embedded_initial(data: Dict[str, Any]) -> None:
     """index.html 내장 스냅샷(INITIAL_RATES/INITIAL_ETFS)을 JSON과 일치시킨다."""
-    if not INDEX_HTML_PATH.exists():
-        return
-    html = INDEX_HTML_PATH.read_text(encoding="utf-8")
-    block = (
-        "/* BEGIN_GENERATED_INITIAL */\n"
-        "    const INITIAL_RATES = "
-        + json.dumps(data.get("rates", {}), ensure_ascii=False, indent=2)
-        + ";\n\n"
-        + "    const INITIAL_ETFS = "
-        + json.dumps(data.get("etfs", []), ensure_ascii=False, indent=2)
-        + ";\n    /* END_GENERATED_INITIAL */"
+    _sync_embedded_initial(
+        INDEX_HTML_PATH,
+        [("INITIAL_RATES", data.get("rates", {})), ("INITIAL_ETFS", data.get("etfs", []))],
+        "INITIAL_ETFS/INITIAL_RATES",
     )
-    new_html, count = INITIAL_BLOCK_RE.subn(lambda _m: block, html)
-    if count == 0:
-        log("[WARN] index.html generated-initial markers not found; skipped sync")
-        return
-    if new_html != html:
-        INDEX_HTML_PATH.write_text(new_html, encoding="utf-8")
-        log("[OK] index.html 내장 스냅샷(INITIAL_ETFS/INITIAL_RATES) 동기화")
 
 
 # --------------------------------------------------------------------- main

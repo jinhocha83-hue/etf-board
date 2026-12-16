@@ -14,26 +14,23 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import requests
-from bs4 import BeautifulSoup
-
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOT_PATH = ROOT / "data" / "maturity_bonds.json"
-OVERRIDES_PATH = ROOT / "data" / "official_overrides.json"
 BONDS_HTML_PATH = ROOT / "bonds.html"
 NAVER_ETF_API = "https://finance.naver.com/api/sise/etfItemList.nhn"
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-    ),
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Accept-Language": "ko-KR,ko;q=0.9",
-}
-TIMEOUT = 25
 
-SESSION = requests.Session()
-SESSION.headers.update(HEADERS)
+from common import (  # noqa: E402  (스크립트 직접 실행 기준 import)
+    SESSION,
+    TIMEOUT,
+    dotted,
+    fetch_samsung_ytm,
+    get_json,
+    get_text,
+    load_overrides,
+    log,
+    to_float,
+)
+from common import sync_embedded_initial as _sync_embedded_initial  # noqa: E402
 
 MATURITY_RE = re.compile(r"\b(\d{2})-(\d{2})\s*.*?(회사채|금융채|은행채|특수채|국고채|통안채|채권)")
 BRAND_ISSUER = {
@@ -52,53 +49,9 @@ BRAND_ISSUER = {
 }
 
 
-def log(msg: str) -> None:
-    print(msg, flush=True)
-
-
-def to_float(value: Any) -> Optional[float]:
-    if value is None or value == "":
-        return None
-    try:
-        return float(str(value).replace(",", "").strip())
-    except (TypeError, ValueError):
-        return None
-
-
-def dotted(ymd: Optional[str]) -> Optional[str]:
-    if not ymd:
-        return None
-    m = re.fullmatch(r"(\d{4})[-.]?(\d{2})[-.]?(\d{2})", str(ymd).strip())
-    return f"{m.group(1)}.{m.group(2)}.{m.group(3)}" if m else None
-
-
 def month_end(year: int, month: int) -> str:
     last = calendar.monthrange(year, month)[1]
     return f"{year}-{month:02d}-{last:02d}"
-
-
-def get_json(url: str, referer: Optional[str] = None) -> Optional[Any]:
-    headers = {"Accept": "application/json, text/plain, */*"}
-    if referer:
-        headers["Referer"] = referer
-    try:
-        resp = SESSION.get(url, headers=headers, timeout=TIMEOUT)
-        resp.raise_for_status()
-        return resp.json()
-    except Exception as exc:
-        log(f"[WARN] JSON fetch failed for {url}: {exc}")
-        return None
-
-
-def get_text(url: str) -> Optional[str]:
-    try:
-        resp = SESSION.get(url, timeout=TIMEOUT)
-        resp.raise_for_status()
-        resp.encoding = resp.apparent_encoding or "utf-8"
-        return BeautifulSoup(resp.text, "lxml").get_text(" ", strip=True)
-    except Exception as exc:
-        log(f"[WARN] Fetch failed for {url}: {exc}")
-        return None
 
 
 def get_html(url: str) -> Optional[str]:
@@ -166,24 +119,6 @@ def fetch_naver_maturity_etfs() -> Optional[List[Dict[str, Any]]]:
             "aum": float(round(aum, 1)) if aum is not None else None,  # 억원 단위
         })
     return matched
-
-
-def fetch_samsung_ytm() -> Dict[str, Dict[str, Any]]:
-    """삼성자산운용 KODEX 공식 YTM/듀레이션 API (전 종목, 기준일 포함)."""
-    data = get_json(
-        "https://m.samsungfund.com/api/v1/kodex/ytm.do?pageRows=200",
-        referer="https://m.samsungfund.com/etf/product/ytm.do",
-    )
-    out: Dict[str, Dict[str, Any]] = {}
-    if not data:
-        return out
-    for item in data.get("ytmList", []) or []:
-        code = str(item.get("stkTicker", "")).strip()
-        ytm = to_float(item.get("ytm"))
-        dur = to_float(item.get("dur"))
-        if code and (ytm is not None or dur is not None):
-            out[code] = {"ytm": ytm, "duration": dur, "date": dotted(item.get("gijunYMD"))}
-    return out
 
 
 def fetch_ace_ytm(fund_id: str) -> Optional[Dict[str, Any]]:
@@ -324,19 +259,6 @@ def resolve_official(bond: Dict[str, Any], samsung: Dict[str, Dict[str, Any]]) -
     return fetch_official_page(url)
 
 
-def load_overrides(kind: str) -> Dict[str, Dict[str, Any]]:
-    """브라우저로 직접 확인한 공식 값(차단 종목 보완용)."""
-    try:
-        if not OVERRIDES_PATH.exists():
-            return {}
-        data = json.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))
-        out = data.get(kind) or {}
-        return out if isinstance(out, dict) else {}
-    except Exception as exc:
-        log(f"[WARN] overrides load failed: {exc}")
-        return {}
-
-
 def apply_override(bond: Dict[str, Any], override: Optional[Dict[str, Any]]) -> bool:
     """공식 직접 조회 실패 시에만 쓰는 보완값. 적용했으면 True."""
     if not override:
@@ -453,28 +375,9 @@ def main() -> None:
     sync_embedded_initial(updated_bonds)
 
 
-INITIAL_BLOCK_RE = re.compile(
-    r"/\* BEGIN_GENERATED_INITIAL \*/\n(.*?)\n\s*/\* END_GENERATED_INITIAL \*/", re.S
-)
-
-
 def sync_embedded_initial(bonds: List[Dict[str, Any]]) -> None:
-    if not BONDS_HTML_PATH.exists():
-        return
-    html = BONDS_HTML_PATH.read_text(encoding="utf-8")
-    block = (
-        "/* BEGIN_GENERATED_INITIAL */\n"
-        "    const INITIAL_BONDS = "
-        + json.dumps(bonds, ensure_ascii=False, indent=2)
-        + ";\n    /* END_GENERATED_INITIAL */"
-    )
-    new_html, count = INITIAL_BLOCK_RE.subn(lambda _m: block, html)
-    if count == 0:
-        log("[WARN] bonds.html generated-initial markers not found; skipped sync")
-        return
-    if new_html != html:
-        BONDS_HTML_PATH.write_text(new_html, encoding="utf-8")
-        log("[OK] bonds.html 내장 스냅샷(INITIAL_BONDS) 동기화")
+    """bonds.html 내장 스냅샷(INITIAL_BONDS)을 JSON과 일치시킨다."""
+    _sync_embedded_initial(BONDS_HTML_PATH, [("INITIAL_BONDS", bonds)], "INITIAL_BONDS")
 
 
 if __name__ == "__main__":

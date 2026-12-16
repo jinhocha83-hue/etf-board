@@ -1,7 +1,7 @@
 # 국내 머니마켓 · CD금리 · 만기매칭형 채권 ETF 통합 보드
 
 하나의 GitHub Pages 주소(`https://jinhocha83-hue.github.io/etf-board/`)에서 상단 메뉴로 두 보드를 오가며 확인합니다.
-매일 평일 오전 9시(KST)에 GitHub Actions가 데이터를 자동 갱신하며, 신규 상장 종목 자동 추가·만기 상폐 종목 자동 제외까지 처리합니다.
+매일 평일 08:10(KST)에 GitHub Actions가 데이터를 자동 갱신하며, 신규 상장 종목 자동 추가·만기 상폐 종목 자동 제외까지 처리합니다.
 
 | 페이지 | 내용 | 데이터 파일 |
 | --- | --- | --- |
@@ -11,9 +11,9 @@
 ## 자동 갱신
 
 - 워크플로우: `.github/workflows/daily-update.yml`
-- 스케줄: `0 0 * * 1-5` (UTC) = **평일 09:00 KST**
+- 스케줄: `10 23 * * 0-4` (UTC) = **평일 08:10 KST**
 - 수동 실행: GitHub → Actions → `Daily ETF board update` → **Run workflow**, 또는 `gh workflow run daily-update.yml`
-- 실행 내용: `scripts/update_etf_data.py` → `scripts/update_maturity_bonds.py` → JSON 검증 → 변경분 커밋·푸시
+- 실행 내용: 오프라인 테스트 → `scripts/update_etf_data.py` → `scripts/update_maturity_bonds.py` → 데이터 계약 검증(`scripts/validate_data.py`) → 변경분 커밋·푸시
   (푸시되면 GitHub Pages가 자동 재배포됩니다)
 
 ### 데이터 출처
@@ -53,6 +53,13 @@ python scripts/update_etf_data.py
 python scripts/update_maturity_bonds.py
 ```
 
+커밋 전 검증(네트워크 불필요):
+
+```bash
+python -m unittest discover -s tests -v
+python scripts/validate_data.py
+```
+
 ## 파일 구성
 
 ```
@@ -61,7 +68,10 @@ bonds.html                      만기매칭형 채권 보드
 data/etf_snapshot.json          보드 1 데이터 (rates + etfs)
 data/maturity_bonds.json        보드 2 데이터 (bonds)
 data/official_overrides.json    러너에서 차단되는 종목의 브라우저 직접 확인값(보완용)
+scripts/common.py               두 수집 스크립트 공통 유틸리티·공식 조회·생성 블록 동기화
 scripts/update_etf_data.py      보드 1 수집·갱신
 scripts/update_maturity_bonds.py 보드 2 수집·신규/상폐 동기화
+scripts/validate_data.py        데이터 계약·생성 블록 일치 검증 (표준 라이브러리만 사용)
+tests/                          파서 픽스처·보존 원칙·검증기 오프라인 테스트
 .github/workflows/daily-update.yml 자동 갱신 워크플로우
 ```
