@@ -72,6 +72,21 @@ class TestPreservationInvariant(unittest.TestCase):
         out = self.update((official, etf.OFFICIAL_OK))
         self.assertEqual(out["ytm"], BASE_ETF["ytm"])
 
+    def test_ter_and_real_cost_survive_update(self):
+        # FunETF에서 받은 TER(합성총보수)·실부담비율은 수집 스크립트가 다루지 않으므로
+        # 자동갱신이 돌아도 값이 그대로 남아야 한다.
+        row = dict(BASE_ETF, fee=0.04, ter=0.05, realCost=0.0621)
+        failed = etf.update_single_etf(row, {}, {}, (None, etf.OFFICIAL_FETCH_FAILED), "2026.12.16", None)
+        self.assertEqual(failed["ter"], 0.05)
+        self.assertEqual(failed["realCost"], 0.0621)
+        self.assertEqual(failed["fee"], 0.04)
+
+        official = {"ytm": 3.9, "duration": 0.14, "date": "2026.12.15"}
+        ok = etf.update_single_etf(dict(row), {}, {}, (official, etf.OFFICIAL_OK), "2026.12.16", None)
+        self.assertEqual(ok["ytm"], 3.9)
+        self.assertEqual(ok["ter"], 0.05)
+        self.assertEqual(ok["realCost"], 0.0621)
+
     def test_bond_override_only_changes_on_difference(self):
         bond = {
             "code": "480260",
