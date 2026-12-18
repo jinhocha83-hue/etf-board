@@ -141,7 +141,7 @@
         <div class="mb-4 flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold text-slate-900">만기별 YTM vs 듀레이션 커브</h2>
-            <p class="mt-0.5 text-xs text-slate-500">중단기(0~4년)와 장기 국고채(최대 17년) 범위를 전환해 확인하세요.</p>
+            <p class="mt-0.5 text-xs text-slate-500">중단기(0~4년)와 장기 국고채(최대 17년) 범위를 전환해 확인하세요. ETF명은 겹치지 않게 자동 배치됩니다.</p>
           </div>
           <div id="scatterRangeToggle" class="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-semibold">
             <button type="button" data-range="short" class="range-btn rounded-md bg-white px-2.5 py-1 text-teal-700 shadow-xs">중단기 (0~4년)</button>
@@ -256,7 +256,7 @@
         </table>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[11px] text-slate-500">
-        <span>* 만기자동연장(롤오버)형은 제외하고 고정 만기매칭형 전 종목 18종을 수록했습니다. 동적 렌더링으로 미노출된 일부 YTM은 `—`로 표시되며 직접 입력할 수 있습니다.</span>
+        <span>* 만기자동연장(롤오버)형은 제외하고 고정 만기매칭형 전 종목 18종을 수록했습니다. 동적 렌더링으로 미노출된 일부 YTM은 `—`로 표시되며 직접 입력할 수 있습니다. <strong>TER는 FunETF 합성총보수(총보수 + 기타비용)</strong> 기준이고 2026.12.18 FunETF 조회값입니다(신규 상장으로 TER 미공시 종목은 `—`).</span>
         <span id="visibleRowCount" class="font-semibold text-slate-700">18종 표시 중</span>
       </div>
     </section>
@@ -604,7 +604,7 @@
     "ret1y": null,
     "aum": 355.0,
     "fee": 0.05,
-    "ter": null,
+    "ter": 0.06,
     "ytm": 4.1,
     "ytmNote": "26.12.17 공식",
     "duration": 2.54,
@@ -652,7 +652,7 @@
     "ret1y": null,
     "aum": 115.0,
     "fee": 0.05,
-    "ter": null,
+    "ter": 0.08,
     "ytm": 3.67,
     "ytmNote": "26.12.17 공식",
     "duration": 7.14,
@@ -676,7 +676,7 @@
     "ret1y": null,
     "aum": 177.0,
     "fee": 0.15,
-    "ter": null,
+    "ter": 0.17,
     "ytm": 3.62,
     "ytmNote": "26.12.17 공식",
     "duration": 5.58,
@@ -700,7 +700,7 @@
     "ret1y": null,
     "aum": 132.0,
     "fee": 0.15,
-    "ter": null,
+    "ter": 0.17,
     "ytm": 3.89,
     "ytmNote": "26.12.17 공식",
     "duration": 16.45,
@@ -868,26 +868,94 @@
 
       if (scatterChart) scatterChart.destroy();
 
+      // 라벨용 짧은 ETF명: 보수·유형 수식을 덜어내 한 줄에 들어가게 한다.
+      const shortLabelOf = (name) => name
+        .replace(/\s*\((AA-이상|AA\+이상|AAA이상|A\+이상)\)액티브/g, '')
+        .replace(/국고채액티브/g, '국고')
+        .replace(/(\d)(회사채|특수채|금융채|국고)/g, '$1 $2')
+        .replace(/\s+/g, ' ')
+        .trim();
+
       const labelPlugin = {
         id: 'bondLabels',
         afterDatasetsDraw(chart) {
           const { ctx: c } = chart;
           const meta = chart.getDatasetMeta(0);
+          const area = chart.chartArea;
+          const fontSize = chart.width < 520 ? 9 : 10;
           c.save();
-          c.font = '600 10px Inter, Noto Sans KR, sans-serif';
-          c.fillStyle = '#1e293b';
-          meta.data.forEach((pt, i) => {
+          c.font = `700 ${fontSize}px Inter, 'Noto Sans KR', sans-serif`;
+          c.textBaseline = 'middle';
+
+          const items = meta.data.map((pt, i) => {
             const d = pts[i];
-            if (!d) return;
-            const shortLabel = d.bond.name
-              .replace(' 회사채(AA-이상)액티브', '')
-              .replace('회사채(A+이상)액티브', '')
-              .replace(' 회사채(A+이상)액티브', '')
-              .replace(' 국고채액티브', ' 국고');
-            const isRight = (isShort && d.x > 2.5) || (!isShort && d.x > 12);
-            c.textAlign = isRight ? 'right' : 'left';
-            c.fillText(shortLabel, pt.x + (isRight ? -10 : 10), pt.y + 4);
+            const text = d ? shortLabelOf(d.bond.name) : '';
+            return {
+              idx: i,
+              x: pt.x,
+              y: pt.y,
+              text,
+              w: text ? c.measureText(text).width : 0,
+              h: fontSize + 3,
+              selected: !!d && d.bond.code === state.selectedCode
+            };
+          }).filter(it => it.text);
+
+          const marks = meta.data.map(pt => ({ x: pt.x, y: pt.y, r: 8 }));
+          const boxes = [];
+          const hitsBox = (b) => boxes.some(o => b.x1 < o.x2 + 2 && b.x2 > o.x1 - 2 && b.y1 < o.y2 + 2 && b.y2 > o.y1 - 2);
+          const hitsMark = (b, selfIdx) => marks.some((m, j) => j !== selfIdx && b.x1 < m.x + m.r + 2 && b.x2 > m.x - m.r - 2 && b.y1 < m.y + m.r + 2 && b.y2 > m.y - m.r - 2);
+
+          // 위→아래, 왼쪽→오른쪽 순으로 놓아 같은 데이터에서 항상 같은 배치가 나오게 한다.
+          const order = items.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+          const step = fontSize + 4;
+          // 가까운 자리부터 바깥으로 넓혀 가며 시도한다(왼쪽·오른쪽·중앙 세로).
+          const candidates = [];
+          const verticals = [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6];
+          [9, 22, 34, 48, 64, 82, 102, 124].forEach((dist) => {
+            verticals.forEach((vy) => {
+              candidates.push([dist, vy * step, 'left']);
+              candidates.push([-dist, vy * step, 'right']);
+            });
+            candidates.push([dist, -3 * step, 'left'], [-dist, -3 * step, 'right']);
           });
+          verticals.forEach((vy) => {
+            if (vy !== 0) candidates.push([0, vy * step, 'center']);
+          });
+
+          order.forEach(it => {
+            let picked = null;
+            for (const [dx, dy, align] of candidates) {
+              const cx = it.x + dx;
+              const cy = it.y + dy;
+              const x1 = align === 'left' ? cx : align === 'right' ? cx - it.w : cx - it.w / 2;
+              const box = { x1, x2: x1 + it.w, y1: cy - it.h / 2, y2: cy + it.h / 2, cx, cy, align, dx, dy };
+              if (box.x1 < area.left + 1 || box.x2 > area.right - 1 || box.y1 < area.top + 1 || box.y2 > area.bottom - 1) continue;
+              if (hitsBox(box) || hitsMark(box, it.idx)) continue;
+              picked = box;
+              break;
+            }
+            // 어떤 후보도 겹치면 그리지 않는다(점을 누르면 툴팁·아래 표에서 확인).
+            if (!picked) return;
+            boxes.push(picked);
+            if (Math.hypot(picked.dx, picked.dy) > 14) {
+              c.strokeStyle = 'rgba(148,163,184,0.7)';
+              c.lineWidth = 1;
+              c.beginPath();
+              c.moveTo(it.x, it.y);
+              c.lineTo(picked.cx, picked.cy);
+              c.stroke();
+            }
+            c.textAlign = picked.align;
+            c.lineWidth = 3;
+            c.strokeStyle = 'rgba(255,255,255,0.92)';
+            c.strokeText(it.text, picked.cx, picked.cy);
+            c.fillStyle = it.selected ? '#0f172a' : '#334155';
+            c.fillText(it.text, picked.cx, picked.cy);
+          });
+          // 검증용: 실제로 그린 라벨 상자와 자리를 못 찾아 생략한 라벨 수를 남긴다.
+          chart.$bondLabelBoxes = boxes;
+          chart.$bondLabelTotal = items.length;
           c.restore();
         }
       };

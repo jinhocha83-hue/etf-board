@@ -222,7 +222,7 @@
               <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret3m">3개월(%) <span class="sort-icon"></span></th>
               <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret1y">1년(%) <span class="sort-icon"></span></th>
               <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="aum">순자산(억원) <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="fee">총보수(연%) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="fee">총보수 / TER(연%) <span class="sort-icon"></span></th>
               <th class="whitespace-nowrap px-3 py-3 text-center">기준일</th>
               <th class="whitespace-nowrap px-4 py-3 text-center">공식 · FunETF</th>
             </tr>
@@ -233,7 +233,7 @@
         </table>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[11px] text-slate-500">
-        <span>* 수익률은 분배금 재투자 가정 NAV 기준(단, TIGER CD금리투자KIS 3M·1Y는 가격 수익률). <strong>YTM은 각 운용사 공식 페이지 고시값(보수·기타비용 차감 전, 연환산)</strong>이고, 셀 안의 '실질'은 YTM에서 총보수만 뺀 값(기타비용·거래비용·세전)입니다. CD 합성 ETF는 구조상 자체 YTM·듀레이션 미공시 시 참고금리 또는 기초지수 듀레이션을 별도 표기했습니다. 종목명을 누르면 운용사 공식 페이지가 열립니다.</span>
+        <span>* 수익률은 분배금 재투자 가정 NAV 기준(단, TIGER CD금리투자KIS 3M·1Y는 가격 수익률). 수익률 아래 괄호의 <strong>(연 x.xx%)는 연환산 수익률</strong>이며 ((1 + 기간수익률) ^ (365/기간일수) − 1) 복리 기준으로 자동 계산합니다(1개월=30일, 3개월=91일, 1년=365일). <strong>YTM은 각 운용사 공식 페이지 고시값(보수·기타비용 차감 전, 연환산)</strong>이고, 셀 안의 '실질'은 YTM에서 총보수만 뺀 값(기타비용·거래비용·세전)입니다. <strong>TER는 FunETF 합성총보수(총보수 + 기타비용)</strong> 기준이고 2026.12.18 FunETF 조회값입니다. CD 합성 ETF는 구조상 자체 YTM·듀레이션 미공시 시 참고금리 또는 기초지수 듀레이션을 별도 표기했습니다. 종목명을 누르면 운용사 공식 페이지가 열립니다.</span>
         <span id="visibleRowCount" class="font-semibold text-slate-700">12종 표시 중</span>
       </div>
     </section>
@@ -396,10 +396,11 @@
     "ret1y": 3.4,
     "aum": 119899,
     "fee": 0.05,
-    "ter": 0.0634,
+    "ter": 0.06,
     "asOf": "2026.12.17",
     "officialUrl": "https://m.samsungfund.com/etf/product/view.do?id=2ETFO1",
-    "funUrl": null
+    "funUrl": null,
+    "realCost": 0.0649
   },
   {
     "code": "0043B0",
@@ -417,7 +418,7 @@
     "ret1y": 3.4,
     "aum": 45623,
     "fee": 0.04,
-    "ter": null,
+    "ter": 0.05,
     "asOf": "2026.12.11",
     "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR70043B0000",
     "funUrl": null
@@ -438,7 +439,7 @@
     "ret1y": 3.42,
     "aum": 11662,
     "fee": 0.05,
-    "ter": null,
+    "ter": 0.07,
     "asOf": "2026.12.17",
     "officialUrl": "https://www.aceetf.co.kr/fund/K55101EC8482",
     "funUrl": null
@@ -459,10 +460,11 @@
     "ret1y": 3.14,
     "aum": 2497,
     "fee": 0.05,
-    "ter": null,
+    "ter": 0.07,
     "asOf": "2026.12.17",
     "officialUrl": "https://www.kiwoometf.com/service/etf/KO02010200M?gcode=476450",
-    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7476450002"
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7476450002",
+    "realCost": 0.0759
   },
   {
     "code": "479080",
@@ -480,10 +482,11 @@
     "ret1y": 3.34,
     "aum": 9488,
     "fee": 0.05,
-    "ter": 0.0641,
+    "ter": 0.06,
     "asOf": "2026.12.17",
     "officialUrl": "https://www.hanaam.com/1qetf/etf/detail?id=5",
-    "funUrl": null
+    "funUrl": null,
+    "realCost": 0.0641
   },
   {
     "code": "459580",
@@ -501,10 +504,11 @@
     "ret1y": 2.94,
     "aum": 62838,
     "fee": 0.02,
-    "ter": 0.0308,
+    "ter": 0.03,
     "asOf": "2026.12.17",
     "officialUrl": "https://www.samsungfund.com/etf/product/view.do?id=2ETFJ8",
-    "funUrl": "https://www.funetf.co.kr/product/etf/report/2ETFJ8"
+    "funUrl": "https://www.funetf.co.kr/product/etf/report/2ETFJ8",
+    "realCost": 0.0308
   },
   {
     "code": "357870",
@@ -522,7 +526,7 @@
     "ret1y": 2.82,
     "aum": 36924,
     "fee": 0.03,
-    "ter": null,
+    "ter": 0.05,
     "asOf": "2026.12.11",
     "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7357870005",
     "funUrl": null
@@ -543,10 +547,11 @@
     "ret1y": 3.05,
     "aum": 12632,
     "fee": 0.0098,
-    "ter": 0.0249,
+    "ter": 0.02,
     "asOf": "2026.12.11",
     "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7475630000",
-    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7475630000"
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7475630000",
+    "realCost": 0.0249
   },
   {
     "code": "499660",
@@ -564,7 +569,7 @@
     "ret1y": 2.99,
     "aum": 4429,
     "fee": 0.0098,
-    "ter": null,
+    "ter": 0.03,
     "asOf": "2026.11.27",
     "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7499660009",
     "funUrl": null
@@ -585,7 +590,7 @@
     "ret1y": 2.9,
     "aum": 16431,
     "fee": 0.02,
-    "ter": null,
+    "ter": 0.04,
     "asOf": "2026.12.01",
     "officialUrl": "https://kbam.co.kr/products/44G4",
     "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7477080006"
@@ -606,7 +611,7 @@
     "ret1y": 2.88,
     "aum": 1974,
     "fee": 0.03,
-    "ter": null,
+    "ter": 0.06,
     "asOf": "2026.12.17",
     "officialUrl": "https://www.kiwoometf.com/service/etf/KO02010200M?gcode=458210",
     "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7458210002"
@@ -627,7 +632,7 @@
     "ret1y": 2.88,
     "aum": 1380,
     "fee": 0.02,
-    "ter": null,
+    "ter": 0.04,
     "asOf": "2026.12.17",
     "officialUrl": "https://www.hanaam.com/1qetf/etf/detail?id=7",
     "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7491610002"
@@ -700,6 +705,38 @@
     function fmtInt(val, suffix = '') {
       if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
       return Math.round(Number(val)).toLocaleString('ko-KR') + suffix;
+    }
+
+    // 기간 수익률을 연환산 수익률로 바꾼다. 금융투자협회 관행대로 복리 기준:
+    //   연환산(%) = ((1 + 기간수익률/100) ^ (365/기간일수) - 1) × 100
+    // 기간 일수는 1개월=30일, 3개월=91일, 1년=365일로 둔다(1년은 연환산해도 같은 값).
+    const ANNUALIZE_DAYS = { ret1m: 30, ret3m: 91, ret1y: 365 };
+
+    function annualizedPct(ret, days) {
+      if (ret === null || ret === undefined || ret === '') return null;
+      const r = Number(ret);
+      if (!Number.isFinite(r) || !(days > 0) || r <= -100) return null;
+      return (Math.pow(1 + r / 100, 365 / days) - 1) * 100;
+    }
+
+    // 기간 수익률 셀: 기존 수익률은 그대로 두고 바로 아래 줄에 연환산 수익률을 붙인다.
+    function retCell(ret, metric, valueClass) {
+      const days = ANNUALIZE_DAYS[metric];
+      const ann = annualizedPct(ret, days);
+      const sub = ann === null
+        ? ''
+        : `<div class="tabular-nums text-[10px] font-normal text-slate-400" title="연환산 = ((1 + 기간수익률) ^ (365/${days}일) − 1), 복리 기준">(연 ${fmtNum(ann, 2, '%')})</div>`;
+      return `<td class="whitespace-nowrap px-3 py-3 text-right"><div class="tabular-nums ${valueClass}">${fmtNum(ret, 2, '%')}</div>${sub}</td>`;
+    }
+
+    // TER(합성총보수 = 총보수 + 기타비용) 표기. 값이 없거나 0(미공시)이면 표시하지 않는다.
+    function terLine(e) {
+      if (typeof e.ter !== 'number' || !(e.ter > 0)) return '';
+      const tip = ['TER = 합성총보수(총보수 + 기타비용), 출처 FunETF'];
+      if (typeof e.realCost === 'number' && e.realCost > 0) {
+        tip.push(`실부담비율 ${e.realCost.toFixed(4)}%(FunETF 상품 상세)`);
+      }
+      return `<div class="tabular-nums text-[10px] text-slate-400" title="${tip.join(' · ')}">TER ${e.ter.toFixed(4)}%</div>`;
     }
 
     function updateKPIs() {
@@ -1098,13 +1135,13 @@
             <td class="whitespace-nowrap px-3 py-3 text-right">${ytmCell}</td>
             <td class="whitespace-nowrap px-3 py-3 text-right">${durCell}</td>
             <td class="whitespace-nowrap px-3 py-3 text-right">${navCell}</td>
-            <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right font-medium text-slate-700">${fmtNum(e.ret1m, 2, '%')}</td>
-            <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right font-medium text-slate-700">${fmtNum(e.ret3m, 2, '%')}</td>
-            <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right font-bold text-slate-900">${fmtNum(e.ret1y, 2, '%')}</td>
+            ${retCell(e.ret1m, 'ret1m', 'font-medium text-slate-700')}
+            ${retCell(e.ret3m, 'ret3m', 'font-medium text-slate-700')}
+            ${retCell(e.ret1y, 'ret1y', 'font-bold text-slate-900')}
             <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right font-medium text-slate-700">${fmtInt(e.aum)}</td>
             <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right">
               <div class="font-semibold text-slate-800">${fmtNum(e.fee, e.fee < 0.01 ? 4 : 3, '%')}</div>
-              ${e.ter !== null ? `<div class="text-[10px] text-slate-400">TER ${e.ter.toFixed(4)}%</div>` : ''}
+              ${terLine(e)}
             </td>
             <td class="tabular-nums whitespace-nowrap px-3 py-3 text-center text-[11px] text-slate-500">${e.asOf}</td>
             <td class="whitespace-nowrap px-4 py-3 text-center">

@@ -31,10 +31,11 @@
       "ret1y": 3.4,
       "aum": 119899,
       "fee": 0.05,
-      "ter": 0.0634,
+      "ter": 0.06,
       "asOf": "2026.12.17",
       "officialUrl": "https://m.samsungfund.com/etf/product/view.do?id=2ETFO1",
-      "funUrl": null
+      "funUrl": null,
+      "realCost": 0.0649
     },
     {
       "code": "0043B0",
@@ -52,7 +53,7 @@
       "ret1y": 3.4,
       "aum": 45623,
       "fee": 0.04,
-      "ter": null,
+      "ter": 0.05,
       "asOf": "2026.12.11",
       "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR70043B0000",
       "funUrl": null
@@ -73,7 +74,7 @@
       "ret1y": 3.42,
       "aum": 11662,
       "fee": 0.05,
-      "ter": null,
+      "ter": 0.07,
       "asOf": "2026.12.17",
       "officialUrl": "https://www.aceetf.co.kr/fund/K55101EC8482",
       "funUrl": null
@@ -94,10 +95,11 @@
       "ret1y": 3.14,
       "aum": 2497,
       "fee": 0.05,
-      "ter": null,
+      "ter": 0.07,
       "asOf": "2026.12.17",
       "officialUrl": "https://www.kiwoometf.com/service/etf/KO02010200M?gcode=476450",
-      "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7476450002"
+      "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7476450002",
+      "realCost": 0.0759
     },
     {
       "code": "479080",
@@ -115,10 +117,11 @@
       "ret1y": 3.34,
       "aum": 9488,
       "fee": 0.05,
-      "ter": 0.0641,
+      "ter": 0.06,
       "asOf": "2026.12.17",
       "officialUrl": "https://www.hanaam.com/1qetf/etf/detail?id=5",
-      "funUrl": null
+      "funUrl": null,
+      "realCost": 0.0641
     },
     {
       "code": "459580",
@@ -136,10 +139,11 @@
       "ret1y": 2.94,
       "aum": 62838,
       "fee": 0.02,
-      "ter": 0.0308,
+      "ter": 0.03,
       "asOf": "2026.12.17",
       "officialUrl": "https://www.samsungfund.com/etf/product/view.do?id=2ETFJ8",
-      "funUrl": "https://www.funetf.co.kr/product/etf/report/2ETFJ8"
+      "funUrl": "https://www.funetf.co.kr/product/etf/report/2ETFJ8",
+      "realCost": 0.0308
     },
     {
       "code": "357870",
@@ -157,7 +161,7 @@
       "ret1y": 2.82,
       "aum": 36924,
       "fee": 0.03,
-      "ter": null,
+      "ter": 0.05,
       "asOf": "2026.12.11",
       "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7357870005",
       "funUrl": null
@@ -178,10 +182,11 @@
       "ret1y": 3.05,
       "aum": 12632,
       "fee": 0.0098,
-      "ter": 0.0249,
+      "ter": 0.02,
       "asOf": "2026.12.11",
       "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7475630000",
-      "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7475630000"
+      "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7475630000",
+      "realCost": 0.0249
     },
     {
       "code": "499660",
@@ -199,7 +204,7 @@
       "ret1y": 2.99,
       "aum": 4429,
       "fee": 0.0098,
-      "ter": null,
+      "ter": 0.03,
       "asOf": "2026.11.27",
       "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7499660009",
       "funUrl": null
@@ -220,7 +225,7 @@
       "ret1y": 2.9,
       "aum": 16431,
       "fee": 0.02,
-      "ter": null,
+      "ter": 0.04,
       "asOf": "2026.12.01",
       "officialUrl": "https://kbam.co.kr/products/44G4",
       "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7477080006"
@@ -241,7 +246,7 @@
       "ret1y": 2.88,
       "aum": 1974,
       "fee": 0.03,
-      "ter": null,
+      "ter": 0.06,
       "asOf": "2026.12.17",
       "officialUrl": "https://www.kiwoometf.com/service/etf/KO02010200M?gcode=458210",
       "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7458210002"
@@ -262,10 +267,17 @@
       "ret1y": 2.88,
       "aum": 1380,
       "fee": 0.02,
-      "ter": null,
+      "ter": 0.04,
       "asOf": "2026.12.17",
       "officialUrl": "https://www.hanaam.com/1qetf/etf/detail?id=7",
       "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7491610002"
     }
-  ]
+  ],
+  "terSource": {
+    "name": "FunETF",
+    "definition": "합성총보수(TER) = 총보수 + 기타비용",
+    "url": "https://www.funetf.co.kr",
+    "checkedAt": "2026.12.18"
+  },
+  "realCostNote": "realCost는 FunETF 상품 상세의 실부담비율(=TER+매매중개수수료). 488770·476450은 2026.12.18 직접 확인, 나머지는 기존 보드 저장값(이전 확인분)."
 }

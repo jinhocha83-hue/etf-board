@@ -257,7 +257,7 @@
       "ret1y": null,
       "aum": 355.0,
       "fee": 0.05,
-      "ter": null,
+      "ter": 0.06,
       "ytm": 4.1,
       "ytmNote": "26.12.17 공식",
       "duration": 2.54,
@@ -305,7 +305,7 @@
       "ret1y": null,
       "aum": 115.0,
       "fee": 0.05,
-      "ter": null,
+      "ter": 0.08,
       "ytm": 3.67,
       "ytmNote": "26.12.17 공식",
       "duration": 7.14,
@@ -329,7 +329,7 @@
       "ret1y": null,
       "aum": 177.0,
       "fee": 0.15,
-      "ter": null,
+      "ter": 0.17,
       "ytm": 3.62,
       "ytmNote": "26.12.17 공식",
       "duration": 5.58,
@@ -353,7 +353,7 @@
       "ret1y": null,
       "aum": 132.0,
       "fee": 0.15,
-      "ter": null,
+      "ter": 0.17,
       "ytm": 3.89,
       "ytmNote": "26.12.17 공식",
       "duration": 16.45,
@@ -362,5 +362,11 @@
       "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7457700003",
       "isNew": false
     }
-  ]
+  ],
+  "terSource": {
+    "name": "FunETF",
+    "definition": "합성총보수(TER) = 총보수 + 기타비용",
+    "url": "https://www.funetf.co.kr",
+    "checkedAt": "2026.12.18"
+  }
 }
