@@ -892,22 +892,141 @@
         }
       };
 
+      // 산점도 라벨 자동 배치: 가까운 자리부터 후보를 탐색해 라벨끼리·점·기준선 텍스트가
+      // 겹치지 않는 곳에 놓고, 점에서 떨어진 라벨은 짧은 리더라인과 흰 테두리(halo)로 잇는다.
+      // PLUS·KIWOOM처럼 좌표가 거의 같은 점은 작은 흰 테두리 표시로 각 점을 구분해 준다.
       const pointLabelPlugin = {
         id: 'pointLabels',
         afterDatasetsDraw(chart) {
           const { ctx: c } = chart;
           const meta = chart.getDatasetMeta(0);
+          const area = chart.chartArea;
+          const cssWidth = chart.canvas.clientWidth || chart.width;
+          const fontSize = cssWidth < 520 ? 10 : 11;
           c.save();
-          c.font = '600 11px Inter, Noto Sans KR, sans-serif';
-          c.fillStyle = '#1e293b';
-          meta.data.forEach((pt, idx) => {
+          c.font = `600 ${fontSize}px Inter, 'Noto Sans KR', sans-serif`;
+          c.textBaseline = 'middle';
+
+          const items = meta.data.map((pt, idx) => {
             const d = mmfPoints[idx];
-            if (!d) return;
-            const shortName = d.etf.name.split(' ')[0];
-            c.textAlign = d.x > 0.17 ? 'right' : 'left';
-            const offsetX = d.x > 0.17 ? -10 : 10;
-            c.fillText(shortName, pt.x + offsetX, pt.y + 4);
+            const text = d ? d.etf.name.split(' ')[0] : '';
+            return {
+              idx,
+              x: pt.x,
+              y: pt.y,
+              text,
+              w: text ? c.measureText(text).width : 0,
+              h: fontSize + 3,
+              selected: !!d && d.etf.code === state.selectedCode
+            };
+          }).filter(it => it.text);
+
+          // 점 마커(반지름 7 + 흰 테두리)와 기준선 라벨도 장애물 상자로 둔다.
+          const marks = meta.data.map(pt => ({ x: pt.x, y: pt.y, r: 8 }));
+          c.font = '600 10px Inter, sans-serif';
+          const refBoxes = [
+            { val: state.rates.cd91, label: `CD 91일 (${state.rates.cd91.toFixed(2)}%)` },
+            { val: state.rates.kofr, label: `KOFR (${state.rates.kofr.toFixed(3)}%)` }
+          ].map(line => {
+            const yPos = chart.scales.y.getPixelForValue(line.val);
+            const w = c.measureText(line.label).width;
+            return { x1: area.right - 4 - w, x2: area.right - 4, y1: yPos - 15, y2: yPos - 2 };
           });
+          c.font = `600 ${fontSize}px Inter, 'Noto Sans KR', sans-serif`;
+
+          const boxes = [];
+          const overlap = (a, b, pad) => a.x1 < b.x2 + pad && a.x2 > b.x1 - pad && a.y1 < b.y2 + pad && a.y2 > b.y1 - pad;
+          const hitsBox = (b) => boxes.some(o => overlap(b, o, 3)) || refBoxes.some(o => overlap(b, o, 3));
+          const hitsMark = (b, selfIdx) => marks.some((m, j) => j !== selfIdx && b.x1 < m.x + m.r + 2 && b.x2 > m.x - m.r - 2 && b.y1 < m.y + m.r + 2 && b.y2 > m.y - m.r - 2);
+
+          // 위→아래, 왼쪽→오른쪽 순으로 놓아 같은 데이터에서 항상 같은 배치가 나오게 한다.
+          const order = items.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+
+          // 가까운 자리부터 양옆(left/right)·아래위·중앙 순으로 후보를 만든다.
+          const step = fontSize + 4;
+          const verticals = [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6, -7, 7, -8, 8, -9, 9, -10, 10];
+          const candidates = [];
+          [9, 18, 28, 40, 54, 70, 88, 108, 130].forEach((dist) => {
+            verticals.forEach((vy) => {
+              candidates.push({ dx: dist, dy: vy * step, align: 'left' });
+              candidates.push({ dx: -dist, dy: vy * step, align: 'right' });
+            });
+          });
+          verticals.forEach((vy) => {
+            if (vy !== 0) candidates.push({ dx: 0, dy: vy * step, align: 'center' });
+          });
+          // 같은 거리면 세로 쌓기(center)보다 양옆 글자를 선호한다.
+          candidates.forEach(cd => {
+            cd.score = Math.hypot(cd.dx, cd.dy) + (cd.align === 'center' ? 4 : 0);
+          });
+          candidates.sort((a, b) => a.score - b.score || a.dy - b.dy || a.dx - b.dx);
+
+          const place = (it, ignoreMarks) => {
+            for (const cand of candidates) {
+              const cx = it.x + cand.dx;
+              const cy = it.y + cand.dy;
+              const x1 = cand.align === 'left' ? cx : cand.align === 'right' ? cx - it.w : cx - it.w / 2;
+              const box = { x1, x2: x1 + it.w, y1: cy - it.h / 2, y2: cy + it.h / 2, cx, cy, align: cand.align, dx: cand.dx, dy: cand.dy };
+              if (box.x1 < area.left + 1 || box.x2 > area.right - 1 || box.y1 < area.top + 1 || box.y2 > area.bottom - 1) continue;
+              if (hitsBox(box)) continue;
+              if (!ignoreMarks && hitsMark(box, it.idx)) continue;
+              return box;
+            }
+            return null;
+          };
+
+          let leaderCount = 0;
+          let skipped = 0;
+          order.forEach(it => {
+            // 1차: 점·라벨·기준선 라벨 모두 회피. 2차(예외 상황): 점만 무시하고 라벨은 반드시 표시.
+            const picked = place(it, false) || place(it, true);
+            if (!picked) { skipped++; return; }
+            boxes.push(picked);
+
+            // 화면에서 16px 안에 다른 점이 있는 겹침 쌍은 중심 표시를 따로 그려 구분한다.
+            const crowded = marks.some((m, j) => j !== it.idx && Math.hypot(m.x - it.x, m.y - it.y) < 16);
+
+            // 리더라인: 점(가장자리 또는 중심 표시)에서 라벨 상자 경계까지 짧게 잇는다.
+            const nx = Math.max(picked.x1, Math.min(it.x, picked.x2));
+            const ny = Math.max(picked.y1, Math.min(it.y, picked.y2));
+            const ddx = nx - it.x;
+            const ddy = ny - it.y;
+            const dlen = Math.hypot(ddx, ddy);
+            if (dlen > 3) {
+              const startR = crowded ? 2.5 : 8;
+              const sx = it.x + (ddx / dlen) * Math.min(startR, dlen);
+              const sy = it.y + (ddy / dlen) * Math.min(startR, dlen);
+              c.strokeStyle = crowded ? 'rgba(71,85,105,0.85)' : 'rgba(148,163,184,0.85)';
+              c.lineWidth = 1;
+              c.beginPath();
+              c.moveTo(sx, sy);
+              c.lineTo(nx, ny);
+              c.stroke();
+              leaderCount++;
+            }
+            if (crowded) {
+              c.beginPath();
+              c.arc(it.x, it.y, 2.2, 0, Math.PI * 2);
+              c.fillStyle = it.selected ? '#e11d48' : '#4f46e5';
+              c.fill();
+              c.lineWidth = 1.2;
+              c.strokeStyle = '#ffffff';
+              c.stroke();
+            }
+
+            c.textAlign = picked.align;
+            c.lineWidth = 3;
+            c.strokeStyle = 'rgba(255,255,255,0.95)';
+            c.strokeText(it.text, picked.cx, picked.cy);
+            c.fillStyle = it.selected ? '#be123c' : '#1e293b';
+            c.fillText(it.text, picked.cx, picked.cy);
+          });
+
+          // 검증용: 실제로 그린 라벨 상자·리더라인 수와 자리를 못 찾아 생략한 라벨 수.
+          chart.$pointLabelBoxes = boxes;
+          chart.$pointLabelTotal = items.length;
+          chart.$pointLabelLeaderCount = leaderCount;
+          chart.$pointLabelSkipped = skipped;
           c.restore();
         }
       };
@@ -932,8 +1051,9 @@
             if (elements.length > 0) {
               const clicked = mmfPoints[elements[0].index].etf;
               state.selectedCode = state.selectedCode === clicked.code ? null : clicked.code;
-              renderScatterChart();
               renderTable();
+              // Chart.js가 클릭 이벤트를 처리하는 중에 차트를 destroy하면 handleEvent 오류가 나므로 다음 틱에 다시 그린다.
+              setTimeout(renderScatterChart, 0);
             }
           },
           scales: {
