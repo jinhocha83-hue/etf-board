@@ -30,12 +30,14 @@ from common import (  # noqa: E402  (스크립트 직접 실행 기준 import)
     SESSION,
     TIMEOUT,
     dotted,
+    fetch_naver_official_nav,
     fetch_samsung_ytm,
     fetch_toplus_catalog,
     get_json,
     get_text,
     load_overrides,
     log,
+    parse_kr_amount,
     sync_to_plus_url,
     to_float,
 )
@@ -158,50 +160,7 @@ def fetch_naver_market() -> Dict[str, Dict[str, Any]]:
     return out
 
 
-NAVER_INTEGRATION_URL = "https://m.stock.naver.com/api/stock/{code}/integration"
-NAVER_MOBILE_UA = (
-    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
-    "AppleWebKit/605.1.15 Mobile/15E148"
-)
 FUNETF_SEARCH_URL = "https://www.funetf.co.kr/api/public/main/search/all?schVal={code}"
-
-
-def parse_kr_amount(text: Any) -> Optional[float]:
-    """'11조 9,886억' / '2,496억' → 119886.0 / 2496.0 (억원)."""
-    if not text:
-        return None
-    m = re.search(r"(?:([0-9,]+)\s*조)?\s*([0-9,]+(?:\.\d+)?)\s*억", str(text))
-    if not m:
-        return None
-    jo = float(m.group(1).replace(",", "")) if m.group(1) else 0.0
-    eok = float(m.group(2).replace(",", ""))
-    return jo * 10000 + eok
-
-
-def fetch_naver_official_nav(codes: List[str]) -> Dict[str, Dict[str, Any]]:
-    """네이버 종목 종합 API의 공식 기준가(NAV)·순자산(억원).
-    네이버 ETF 목록의 nav는 실시간 추정치에 가까워 공식 기준가와 다르므로
-    (예 476450: 목록 53,393 vs 기준가 53,371.20) 공식 기준가를 여기서 읽는다.
-    실패한 종목은 비워 둔쪽 기존 값을 보존한다."""
-    out: Dict[str, Dict[str, Any]] = {}
-    headers = {"User-Agent": NAVER_MOBILE_UA, "Accept": "application/json"}
-    for code in codes:
-        try:
-            resp = SESSION.get(
-                NAVER_INTEGRATION_URL.format(code=code), headers=headers, timeout=TIMEOUT
-            )
-            resp.raise_for_status()
-            payload = resp.json() or {}
-        except Exception as exc:
-            log(f"[WARN] Naver official NAV fetch failed for {code}: {exc}")
-            continue
-        ind = payload.get("etfKeyIndicator") or {}
-        nav = to_float(ind.get("nav"))
-        aum = parse_kr_amount(ind.get("totalNav"))
-        if nav or aum:
-            out[code] = {"nav": nav, "aum": aum}
-    log(f"[INFO] Naver official NAV: {len(out)}건")
-    return out
 
 
 def fetch_funetf_returns(codes: List[str]) -> Dict[str, Dict[str, Any]]:

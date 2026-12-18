@@ -22,11 +22,11 @@
 </head>
 <body class="min-h-screen antialiased">
   <nav class="border-b border-slate-200 bg-slate-900 text-white">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-6">
+    <div class="mx-auto flex max-w-[1480px] items-center justify-between gap-2 px-4 py-2 sm:px-6">
       <span class="text-xs font-bold tracking-tight text-slate-200">KR 채권·파킹 ETF 통합 보드</span>
       <div class="inline-flex items-center gap-1 rounded-lg bg-slate-800 p-0.5 text-xs font-semibold">
         <a href="./index.html" class="rounded-md px-3 py-1 transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">머니마켓 · CD금리 (<span id="navMmfCount">12</span>종)</a>
-        <a href="./bonds.html" class="rounded-md px-3 py-1 transition-colors bg-teal-600 text-white shadow-xs">만기매칭형 채권 (<span id="navBondCount">18</span>종)</a>
+        <a href="./bonds.html" class="rounded-md px-3 py-1 transition-colors bg-teal-600 text-white shadow-xs">만기매칭형 채권 (<span id="navBondCount">15</span>종)</a>
       </div>
     </div>
   </nav>
@@ -39,7 +39,7 @@
 
   <!-- Header -->
   <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+    <div class="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
       <div class="flex items-center gap-3">
         <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
           <i data-lucide="calendar-clock" class="h-5 w-5"></i>
@@ -49,7 +49,7 @@
             <h1 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">국내 만기매칭형 채권 ETF 전체 비교 보드</h1>
             <span id="headerCountBadge" class="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700 ring-1 ring-inset ring-teal-600/20">
               <span class="h-1.5 w-1.5 rounded-full bg-teal-500"></span>
-              상장 유지 전종목 <span id="headerCount">18</span>종
+              상장 유지 전종목 <span id="headerCount">15</span>종
             </span>
           </div>
           <p class="text-xs text-slate-500">26·27·28·29년 및 32년+ 장기 국고채 포함 · 기준일 <span id="snapshotDateLabel" class="font-medium text-slate-700">-</span></p>
@@ -73,12 +73,12 @@
     </div>
   </header>
 
-  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+  <main class="mx-auto max-w-[1480px] space-y-6 px-4 py-6 sm:px-6 lg:px-4">
     <!-- 2026-12 Imminent Maturity Notice -->
     <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900">
       <div class="flex items-center gap-2">
         <i data-lucide="alert-triangle" class="h-4 w-4 shrink-0 text-amber-600"></i>
-        <span><strong>2026년 12월 만기 5종 만기 임박:</strong> KODEX·SOL·HANARO 26-12는 <strong>2026.12.08~12.14</strong>, HK 26-12는 <strong>12.18 최종매매·12.22 상장폐지·12.24 해지상환</strong> 예정입니다. 자동 갱신 스크립트 연동 시 상장폐지 종목은 자동 제외되고 신규 상장 종목은 자동 추가됩니다.</span>
+        <span><strong>2026년 12월 만기 1종 남음:</strong> HK 26-12는 <strong>12.18 최종매매 · 12.21 매매정지 · 12.22 상장폐지 · 12.24 해지상환</strong> 예정입니다. 12월 초 만기가 도래한 KODEX·SOL·HANARO 26-12 4종은 상장폐지되어 목록에서 자동 제외되었습니다.</span>
       </div>
       <button id="filter2027Btn" type="button" class="shrink-0 rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-700">27년 만기만 보기</button>
     </div>
@@ -91,7 +91,7 @@
           <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">5개 유형</span>
         </div>
         <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpiTotalCount" class="tabular-nums text-2xl font-bold text-slate-900">18종</span>
+          <span id="kpiTotalCount" class="tabular-nums text-2xl font-bold text-slate-900">15종</span>
           <span class="text-xs font-medium text-slate-500">순자산 <strong id="kpiTotalAum" class="tabular-nums text-slate-800">-</strong></span>
         </div>
         <p id="kpiBreakdown" class="mt-1.5 text-xs text-slate-500">26년 5 · 27년 7 · 28~29년 3 · 32년+ 3</p>
@@ -182,7 +182,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <!-- Maturity Bucket Tabs -->
           <div id="maturityTabs" class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 text-xs font-semibold">
-            <button type="button" data-bucket="all" class="mat-tab rounded-lg bg-white px-3 py-1.5 text-teal-700 shadow-sm">전체 <span id="cntAll" class="ml-1 text-slate-400">18</span></button>
+            <button type="button" data-bucket="all" class="mat-tab rounded-lg bg-white px-3 py-1.5 text-teal-700 shadow-sm">전체 <span id="cntAll" class="ml-1 text-slate-400">15</span></button>
             <button type="button" data-bucket="2026" class="mat-tab rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900">2026년 <span id="cnt2026" class="ml-1 text-slate-400">5</span></button>
             <button type="button" data-bucket="2027" class="mat-tab rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900">2027년 <span id="cnt2027" class="ml-1 text-slate-400">7</span></button>
             <button type="button" data-bucket="2028-2029" class="mat-tab rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900">2028~29년 <span id="cnt2829" class="ml-1 text-slate-400">3</span></button>
@@ -238,26 +238,26 @@
         <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
           <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             <tr>
-              <th class="cursor-pointer whitespace-nowrap px-4 py-3 hover:text-slate-900" data-sort="name">종목명 / 코드 <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-center hover:text-slate-900" data-sort="maturityDate">만기 시점 <span class="sort-icon"></span></th>
-              <th class="whitespace-nowrap px-3 py-3 text-center">유형 / 등급</th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ytm">공식 YTM(%) <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="duration">듀레이션(년) <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="price">현재가(원) <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret1m">1개월(%) <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret3m">3개월(%) <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret1y">1년(%) <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="aum">순자산(억원) <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="fee">총보수 / TER <span class="sort-icon"></span></th>
-              <th class="whitespace-nowrap px-4 py-3 text-center">공식 · FunETF · TO+</th>
+              <th class="cursor-pointer whitespace-nowrap px-3 py-3 hover:text-slate-900" data-sort="name">종목명 / 코드 <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-center hover:text-slate-900" data-sort="maturityDate">만기 시점 <span class="sort-icon"></span></th>
+              <th class="whitespace-nowrap px-2 py-3 text-center">유형 / 등급</th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="ytm">공식 YTM(%) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="duration">듀레이션(년) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="price">현재가(원) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="ret1m">1개월(%) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="ret3m">3개월(%) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="ret1y">1년(%) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="aum">순자산(억원) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="fee">총보수 / TER <span class="sort-icon"></span></th>
+              <th class="whitespace-nowrap px-3 py-3 text-center">공식 · FunETF · TO+</th>
             </tr>
           </thead>
           <tbody id="bondTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
         </table>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[11px] text-slate-500">
-        <span>* 만기자동연장(롤오버)형은 제외하고 고정 만기매칭형 전 종목 18종을 수록했습니다. 동적 렌더링으로 미노출된 일부 YTM은 `—`로 표시되며 직접 입력할 수 있습니다. <strong>TER는 FunETF 합성총보수(총보수 + 기타비용)</strong> 기준이고 2026.12.18 FunETF 조회값입니다(신규 상장으로 TER 미공시 종목은 `—`). 오른쪽 <strong>TO+</strong> 버튼은 한국투자신탁운용 투자플러스(TO+) 상품 페이지로 연결됩니다.</span>
-        <span id="visibleRowCount" class="font-semibold text-slate-700">18종 표시 중</span>
+        <span>* 만기자동연장(롤오버)형은 제외하고 고정 만기매칭형 전 종목 15종을 수록했습니다. 동적 렌더링으로 미노출된 일부 YTM은 `—`로 표시되며 직접 입력할 수 있습니다. <strong>TER는 FunETF 합성총보수(총보수 + 기타비용)</strong> 기준이고 2026.12.18 FunETF 조회값입니다(신규 상장으로 TER 미공시 종목은 `—`). 오른쪽 <strong>TO+</strong> 버튼은 한국투자신탁운용 투자플러스(TO+) 상품 페이지로 연결됩니다.</span>
+        <span id="visibleRowCount" class="font-semibold text-slate-700">15종 표시 중</span>
       </div>
     </section>
 
@@ -366,8 +366,8 @@
     "ter": 0.08,
     "ytm": null,
     "ytmNote": "공식 미공시(운용사 사이트 접속 불가)",
-    "duration": 0.16,
-    "durNote": "FunETF 26.09",
+    "duration": 0.11,
+    "durNote": "FunETF 26.10",
     "officialUrl": null,
     "funUrl": "https://www.funetf.co.kr/product/etf/view/KR70000Y0004",
     "toPlusUrl": "https://to-plus.co.kr/discover/etf/product/K55224EH0304",
@@ -387,13 +387,13 @@
     "ret1m": 0.32,
     "ret3m": 0.97,
     "ret1y": 2.4,
-    "aum": 3678.0,
+    "aum": 3677.0,
     "fee": 0.1,
     "ter": 0.11,
-    "ytm": 4.07,
-    "ytmNote": "26.12.11 공식",
-    "duration": 0.39,
-    "durNote": "26.12.11 공식",
+    "ytm": 4.09,
+    "ytmNote": "26.12.17 공식",
+    "duration": 0.38,
+    "durNote": "26.12.17 공식",
     "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7480260009",
     "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7480260009",
     "toPlusUrl": "https://to-plus.co.kr/discover/etf/product/K55301E99955",
@@ -440,10 +440,10 @@
     "aum": 1202.0,
     "fee": 0.05,
     "ter": 0.05,
-    "ytm": 4.04,
-    "ytmNote": "26.12.13 공식",
-    "duration": 0.88,
-    "durNote": "26.12.13 공식",
+    "ytm": 4.0,
+    "ytmNote": "26.12.17 공식",
+    "duration": 0.87,
+    "durNote": "26.12.17 공식",
     "officialUrl": "https://kbam.co.kr/products/44L3",
     "funUrl": "https://www.funetf.co.kr/product/etf/view/KR70269M0004",
     "toPlusUrl": "https://to-plus.co.kr/discover/etf/product/K55223EZ9080",
@@ -462,13 +462,13 @@
     "ret1m": 0.46,
     "ret3m": 1.27,
     "ret1y": 2.67,
-    "aum": 2203.0,
+    "aum": 2202.0,
     "fee": 0.05,
     "ter": 0.07,
-    "ytm": 4.51,
-    "ytmNote": "26.11.25 공식",
-    "duration": 1.12,
-    "durNote": "26.11 공식",
+    "ytm": 4.25,
+    "ytmNote": "26.12.17 공식",
+    "duration": 1.04,
+    "durNote": "26.12.17 공식",
     "officialUrl": "https://www.soletf.co.kr/ko/fund/etf/211095",
     "funUrl": "https://www.funetf.co.kr/product/etf/view/KR70092C0009",
     "toPlusUrl": "https://to-plus.co.kr/discover/etf/product/K55210EM3463",
@@ -492,8 +492,8 @@
     "ter": 0.08,
     "ytm": null,
     "ytmNote": "공식 미공시(운용사 미고시)",
-    "duration": 1.15,
-    "durNote": "FunETF 26.09",
+    "duration": 1.06,
+    "durNote": "FunETF 26.10",
     "officialUrl": "https://www.bnkasset.co.kr/product/mo_view4.aspx?pgbn=8&fund_cd=70008",
     "funUrl": "https://www.funetf.co.kr/product/etf/view/KR70193M0005",
     "toPlusUrl": "https://to-plus.co.kr/discover/etf/product/K55240EV4951",
@@ -504,15 +504,15 @@
     "name": "KODEX 27-12 회사채(AA-이상)액티브",
     "issuer": "삼성자산운용",
     "maturityYear": 2027,
-    "maturityLabel": "2027.12 예정",
-    "maturityDate": "2027-12-15",
+    "maturityLabel": "2027.12.14",
+    "maturityDate": "2027-12-14",
     "bondType": "회사채",
     "rating": "AA-이상",
     "price": 10000,
     "ret1m": 0.47,
     "ret3m": 1.3,
     "ret1y": 2.29,
-    "aum": 8625.0,
+    "aum": 8620.0,
     "fee": 0.09,
     "ter": 0.11,
     "ytm": 4.0,
@@ -529,15 +529,15 @@
     "name": "KODEX 27-12 금융채(AA-이상)액티브",
     "issuer": "삼성자산운용",
     "maturityYear": 2027,
-    "maturityLabel": "2027.12 예정",
-    "maturityDate": "2027-12-15",
+    "maturityLabel": "2027.12.10",
+    "maturityDate": "2027-12-10",
     "bondType": "금융채",
     "rating": "AA-이상",
     "price": 99835,
     "ret1m": 0.39,
     "ret3m": null,
     "ret1y": null,
-    "aum": 8079.0,
+    "aum": 8078.0,
     "fee": 0.09,
     "ter": 0.09,
     "ytm": 3.91,
@@ -565,10 +565,10 @@
     "aum": 3144.0,
     "fee": 0.1,
     "ter": 0.12,
-    "ytm": 4.47,
-    "ytmNote": "26.12.11 공식",
-    "duration": 1.84,
-    "durNote": "26.12.11 공식",
+    "ytm": 4.41,
+    "ytmNote": "26.12.17 공식",
+    "duration": 1.82,
+    "durNote": "26.12.17 공식",
     "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR70094K0007",
     "funUrl": "https://www.funetf.co.kr/product/etf/view/KR70094K0007",
     "toPlusUrl": "https://to-plus.co.kr/discover/etf/product/K55301EM5013",
@@ -579,15 +579,15 @@
     "name": "KODEX 28-12 회사채(AA-이상)액티브",
     "issuer": "삼성자산운용",
     "maturityYear": 2028,
-    "maturityLabel": "2028.12 예정",
-    "maturityDate": "2028-12-15",
+    "maturityLabel": "2028.12.14",
+    "maturityDate": "2028-12-14",
     "bondType": "회사채",
     "rating": "AA-이상",
     "price": 9795,
     "ret1m": 0.69,
     "ret3m": 2.02,
     "ret1y": 1.92,
-    "aum": 5212.0,
+    "aum": 5200.0,
     "fee": 0.09,
     "ter": 0.11,
     "ytm": 4.08,
@@ -604,8 +604,8 @@
     "name": "ACE 29-11 회사채(AA-이상)액티브",
     "issuer": "한국투자신탁운용",
     "maturityYear": 2029,
-    "maturityLabel": "2029.11.27",
-    "maturityDate": "2029-11-27",
+    "maturityLabel": "2029.11.29",
+    "maturityDate": "2029-11-29",
     "bondType": "회사채",
     "rating": "AA-이상",
     "price": 10135,
@@ -615,7 +615,7 @@
     "aum": 355.0,
     "fee": 0.05,
     "ter": 0.06,
-    "ytm": 4.1,
+    "ytm": 4.06,
     "ytmNote": "26.12.17 공식",
     "duration": 2.54,
     "durNote": "26.12.17 공식",
@@ -629,13 +629,13 @@
     "name": "KODEX 29-12 회사채(AA-이상)액티브",
     "issuer": "삼성자산운용",
     "maturityYear": 2029,
-    "maturityLabel": "2029.12 예정",
-    "maturityDate": "2029-12-31",
+    "maturityLabel": "2029.12.21",
+    "maturityDate": "2029-12-21",
     "bondType": "회사채",
     "rating": "AA-이상",
     "price": 10040,
     "ret3m": null,
-    "aum": 1034.0,
+    "aum": 1033.0,
     "ret1m": null,
     "ret1y": null,
     "fee": 0.09,
@@ -644,7 +644,7 @@
     "ytmNote": "26.12.17 공식",
     "duration": 2.87,
     "durNote": "26.12.17 공식",
-    "officialUrl": null,
+    "officialUrl": "https://www.samsungfund.com/etf/product/view.do?id=2ETFX3",
     "funUrl": "https://www.funetf.co.kr/product/etf/view/KR70281M0008",
     "toPlusUrl": "https://to-plus.co.kr/discover/etf/product/K55105F11481",
     "isNew": false
@@ -1212,31 +1212,31 @@
 
       return `
         <tr data-code="${b.code}" class="cursor-pointer transition-colors ${trCls}">
-          <td class="whitespace-nowrap px-4 py-3">
+          <td class="px-3 py-3 align-top">
             <div class="flex items-center font-bold text-slate-900">
               ${b.officialUrl
-                ? `<a href="${b.officialUrl}" target="_blank" rel="noopener noreferrer" title="운용사 공식 페이지에서 YTM·듀레이션 직접 검산" class="group inline-flex items-center gap-1 text-slate-900 hover:text-teal-700 hover:underline">${b.name}<i data-lucide="external-link" class="h-3 w-3 text-slate-300 group-hover:text-teal-600"></i></a>`
-                : `<span>${b.name}</span>`}${newBadge}
+                ? `<a href="${b.officialUrl}" target="_blank" rel="noopener noreferrer" title="운용사 공식 페이지에서 YTM·듀레이션 직접 검산" class="group inline-flex max-w-[170px] flex-wrap items-center gap-1 leading-snug break-keep text-slate-900 hover:text-teal-700 hover:underline">${b.name}<i data-lucide="external-link" class="h-3 w-3 shrink-0 text-slate-300 group-hover:text-teal-600"></i></a>`
+                : `<span class="max-w-[170px] leading-snug break-keep">${b.name}</span>`}${newBadge}
             </div>
             <div class="mt-0.5 text-[11px] text-slate-500">${b.code} · ${b.issuer}</div>
           </td>
-          <td class="whitespace-nowrap px-3 py-3 text-center">${matBadge}</td>
-          <td class="whitespace-nowrap px-3 py-3 text-center">
+          <td class="whitespace-nowrap px-2 py-3 text-center">${matBadge}</td>
+          <td class="whitespace-nowrap px-2 py-3 text-center">
             <span class="rounded px-1.5 py-0.5 text-[10px] font-semibold ${typeColors[b.bondType] || 'bg-slate-100 text-slate-700'}">${b.bondType}</span>
             <div class="mt-0.5 text-[10px] font-medium text-slate-500">${b.rating}</div>
           </td>
-          <td class="whitespace-nowrap px-3 py-3 text-right">${ytmCell}</td>
-          <td class="whitespace-nowrap px-3 py-3 text-right">${durCell}</td>
-          <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right font-semibold text-slate-800">${fmtInt(b.price)}</td>
-          <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right font-medium text-slate-700">${fmtNum(b.ret1m, 2, '%')}</td>
-          <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right font-medium text-slate-700">${fmtNum(b.ret3m, 2, '%')}</td>
-          <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right font-bold text-slate-900">${fmtNum(b.ret1y, 2, '%')}</td>
-          <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right font-medium text-slate-700">${fmtNum(b.aum, 2)}</td>
-          <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right">
+          <td class="whitespace-nowrap px-2 py-3 text-right">${ytmCell}</td>
+          <td class="whitespace-nowrap px-2 py-3 text-right">${durCell}</td>
+          <td class="tabular-nums whitespace-nowrap px-2 py-3 text-right font-semibold text-slate-800">${fmtInt(b.price)}</td>
+          <td class="tabular-nums whitespace-nowrap px-2 py-3 text-right font-medium text-slate-700">${fmtNum(b.ret1m, 2, '%')}</td>
+          <td class="tabular-nums whitespace-nowrap px-2 py-3 text-right font-medium text-slate-700">${fmtNum(b.ret3m, 2, '%')}</td>
+          <td class="tabular-nums whitespace-nowrap px-2 py-3 text-right font-bold text-slate-900">${fmtNum(b.ret1y, 2, '%')}</td>
+          <td class="tabular-nums whitespace-nowrap px-2 py-3 text-right font-medium text-slate-700">${fmtNum(b.aum, 2)}</td>
+          <td class="tabular-nums whitespace-nowrap px-2 py-3 text-right">
             <div class="font-semibold text-slate-800">${fmtNum(b.fee, 4, '%')}</div>
             <div class="text-[10px] text-slate-400">TER ${b.ter && b.ter > 0 ? b.ter.toFixed(4) + '%' : '—'}</div>
           </td>
-          <td class="whitespace-nowrap px-4 py-3 text-center">
+          <td class="whitespace-nowrap px-3 py-3 text-center">
             <div class="flex flex-nowrap items-center justify-center gap-1">${links.join('') || '—'}</div>
           </td>
         </tr>

@@ -20,15 +20,16 @@
 
 | 항목 | 출처 |
 | --- | --- |
-| KODEX 공식 YTM·듀레이션 | 삼성자산운용 공식 API (`m.samsungfund.com/api/v1/kodex/ytm.do`) |
+| KODEX 공식 YTM·듀레이션 | 삼성자산운용 공식 API (`m.samsungfund.com/api/v1/kodex/ytm.do`) — `gijunYMD`(기준일)·`woRsgDt`(존속기한)·`fid`(상품 URL) 포함 |
 | ACE 공식 YTM·듀레이션 | 한국투자신탁운용 공식 API (`papi.aceetf.co.kr/api/funds/{id}/ytmcalc`) |
 | HANARO 공식 YTM·듀레이션 | NH-Amundi 공식 API (`hanaroetf.com/api/v1/fund/{uid}/get-duration-and-ytm`) + 상품 페이지의 `maxBaseDate`(기준일) |
 | 1Q 공식 YTM·듀레이션 | 하나자산운용 1Q ETF 상품 페이지 |
 | KIWOOM 공식 YTM·듀레이션 | 키움투자자산운용 상품 페이지 (서버가 중간 인증서를 누락해 AIA로 체인을 보완해 검증) |
 | RISE 공식 YTM·듀레이션 | KB자산운용 RISE 상품 페이지 상단 고시줄(`YYYY. MM. DD 기준 ETF YTM: x, 듀레이션: y`) |
 | TIGER 공식 YTM·듀레이션 | 미래에셋 TIGER ETF 상품 페이지 (해외·데이터센터 IP 403 차단 시 `data/official_overrides.json`의 직접 확인값 → 그것도 없으면 기존 검증 값 보존) |
-| 현재가(종가)·순자산(목API) | 네이버 금융 ETF 목록 API |
-| 기준가(NAV)·순자산(억원) | 네이버 종목 종합 API(`m.stock.naver.com/api/stock/{code}/integration`)의 `etfKeyIndicator.nav`·`totalNav` = 공식 기준가·순자산 (목록 API `nav`는 실시간 추정치라 쓰지 않음) |
+| 현재가(종가) | 네이버 금융 ETF 목록 API (평일 08:10 실행 시 전 거래일 종가) |
+| 기준가(NAV)·순자산(억원) | 네이버 종목 종합 API(`m.stock.naver.com/api/stock/{code}/integration`)의 `etfKeyIndicator.nav`·`totalNav` = 공식 기준가·순자산 (목록 API `nav`는 실시간 추정치, `marketSum`은 시가총액이라 순자산 컬럼에는 쓰지 않음). 머니마켓·만기매칭 채권 두 보드 모두 같은 공식 순자산을 쓴다. |
+| 만기일·신용등급 | 만기일은 운용사 공시 존속기한(예: KODEX는 삼성자산운용 API `woRsgDt`), 신용등급은 상품명 표기(AA-이상·A+이상·AAA이상·국고채) |
 | 기간수익률(`ret1m`·`ret3m`·`ret6m`·`ret1y`) | FunETF 통합검색 API(`/api/public/main/search/all?schVal={code}`)의 `suikRt1`·`suikRt3`·`suikRt6`·`suikRt12` = 상품 상세 '기간별 수익률' 표의 **NAV 기준**(분배금 재투자·세전, 2026.12.17 값). 종가 기준·네이버 수익률과 다름(예 476450 FunETF NAV 0.37/1.02/1.85/3.42 vs 네이버 종가 0.39/1.01/1.87/3.45). FunETF는 데이터센터 IP·러너에서 403으로 막혀 자동갱신은 기존 4종을 보존하고, 조회가 되는 환경(브라우저)에서는 4종을 함께 갱신한다. |
 | 투자플러스(TO+) 상품 링크 (`toPlusUrl`) | 한국투자신탁운용 투자플러스 TO+ 검색 카탈로그 API(`https://to-plus.co.kr/api/v1/search/etf`)를 종목명으로 매칭해 `https://to-plus.co.kr/discover/etf/product/{TO+코드}` 링크를 만든다. 2026.12.18 기준 머니마켓·CD 12종 및 만기매칭 채권 15종 전 종목 매칭·상세 API `ticker`로 검증 완료. 자동갱신은 카탈로그 조회가 되면 채우고, 실패하거나 미등록 신규상장 종목이면 기존 값을 보존하거나 `null`로 둔다. |
 | KOFR | 한국예탁결제원 KOFR 공시 서비스 (`www.kofr.kr`, 잠정/확정 구분 포함) |

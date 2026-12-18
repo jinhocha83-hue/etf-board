@@ -212,6 +212,61 @@ class TestPreservationInvariant(unittest.TestCase):
         self.assertEqual(etf.parse_kr_amount("2,496억"), 2496.0)
         self.assertIsNone(etf.parse_kr_amount("-"))
 
+    def test_shared_naver_official_nav_lives_in_common(self):
+        # 두 수집 스크립트가 같은 공식 NAV·순자산 조회를 쓴다(복사본 금지).
+        self.assertIs(etf.fetch_naver_official_nav, common.fetch_naver_official_nav)
+        self.assertIs(bonds.fetch_naver_official_nav, common.fetch_naver_official_nav)
+        self.assertIs(etf.parse_kr_amount, common.parse_kr_amount)
+        self.assertIs(bonds.fetch_samsung_ytm, common.fetch_samsung_ytm)
+
+    def test_bond_aum_prefers_official_totalnav(self):
+        # 목록 API marketSum은 시가총액(0119H0 5,202억)이라 공식 순자산(totalNav 5,200억)을 쓴다.
+        bond = {"code": "0119H0", "price": 9780, "aum": 5212.0}
+        live = {"price": 9795, "aum": 5202.0}
+        bonds.apply_market_fields(bond, live, {"nav": 9772.38, "aum": 5200.0})
+        self.assertEqual(bond["price"], 9795)
+        self.assertEqual(bond["aum"], 5200)
+
+    def test_bond_aum_falls_back_to_list_then_keeps(self):
+        bond = {"code": "0119H0", "price": 9780, "aum": 5212.0}
+        bonds.apply_market_fields(bond, {"price": 9795, "aum": 5202.0}, None)
+        self.assertEqual(bond["aum"], 5202.0)
+        bonds.apply_market_fields(bond, {"price": 9795, "aum": None}, {})
+        self.assertEqual(bond["aum"], 5202.0)
+        self.assertEqual(bond["price"], 9795)
+
+    def test_bond_maturity_and_official_url_from_samsung(self):
+        bond = {
+            "code": "0007F0",
+            "maturityYear": 2027,
+            "maturityLabel": "2027.12 예정",
+            "maturityDate": "2027-12-15",
+            "officialUrl": None,
+        }
+        changed = bonds.apply_official_maturity(
+            bond,
+            {
+                "ytm": 4.0,
+                "duration": 1.0,
+                "date": "2026.12.17",
+                "maturity": "2027.12.14",
+                "url": "https://www.samsungfund.com/etf/product/view.do?id=2ETFP7",
+            },
+        )
+        self.assertTrue(changed)
+        self.assertEqual(bond["maturityDate"], "2027-12-14")
+        self.assertEqual(bond["maturityYear"], 2027)
+        self.assertEqual(bond["maturityLabel"], "2027.12.14")
+        self.assertEqual(
+            bond["officialUrl"], "https://www.samsungfund.com/etf/product/view.do?id=2ETFP7"
+        )
+        # 이미 같은 값이면 아무것도 바꾸지 않는다.
+        self.assertFalse(bonds.apply_official_maturity(bond, {"maturity": "2027.12.14"}))
+        # 공시 값이 없으면 기존 값을 유지한다.
+        other = {"maturityLabel": "2027.06.22", "maturityDate": "2027-06-22"}
+        self.assertFalse(bonds.apply_official_maturity(other, {"ytm": 4.0}))
+        self.assertEqual(other["maturityDate"], "2027-06-22")
+
     def test_bond_override_only_changes_on_difference(self):
         bond = {
             "code": "480260",

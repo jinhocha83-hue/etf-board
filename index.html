@@ -33,11 +33,11 @@
 </head>
 <body class="min-h-screen antialiased">
   <nav class="border-b border-slate-200 bg-slate-900 text-white">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-6">
+    <div class="mx-auto flex max-w-[1480px] items-center justify-between gap-2 px-4 py-2 sm:px-6">
       <span class="text-xs font-bold tracking-tight text-slate-200">KR 채권·파킹 ETF 통합 보드</span>
       <div class="inline-flex items-center gap-1 rounded-lg bg-slate-800 p-0.5 text-xs font-semibold">
         <a href="./index.html" class="rounded-md px-3 py-1 transition-colors bg-indigo-600 text-white shadow-xs">머니마켓 · CD금리 (<span id="navMmfCount">12</span>종)</a>
-        <a href="./bonds.html" class="rounded-md px-3 py-1 transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">만기매칭형 채권 (<span id="navBondCount">18</span>종)</a>
+        <a href="./bonds.html" class="rounded-md px-3 py-1 transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">만기매칭형 채권 (<span id="navBondCount">15</span>종)</a>
       </div>
     </div>
   </nav>
@@ -50,7 +50,7 @@
 
   <!-- Header -->
   <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+    <div class="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
       <div class="flex items-center gap-3">
         <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
           <i data-lucide="bar-chart-3" class="h-5 w-5"></i>
@@ -84,7 +84,7 @@
     </div>
   </header>
 
-  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+  <main class="mx-auto max-w-[1480px] space-y-6 px-4 py-6 sm:px-6 lg:px-4">
     <!-- Top KPI & Reference Rate Strip -->
     <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <!-- CD 91 -->
@@ -215,18 +215,18 @@
         <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
           <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             <tr>
-              <th class="cursor-pointer whitespace-nowrap px-4 py-3 hover:text-slate-900" data-sort="name">종목명 / 코드 <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ytm">공식 YTM / 참고금리 <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="duration">듀레이션(년) <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="nav">NAV / 현재가(원) <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret1m"><span>1개월(%) <span class="sort-icon"></span></span><div class="mt-0.5 text-[10px] font-normal normal-case tracking-normal text-slate-400">(연환산 수익률)</div></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret3m"><span>3개월(%) <span class="sort-icon"></span></span><div class="mt-0.5 text-[10px] font-normal normal-case tracking-normal text-slate-400">(연환산 수익률)</div></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret6m"><span>6개월(%) <span class="sort-icon"></span></span><div class="mt-0.5 text-[10px] font-normal normal-case tracking-normal text-slate-400">(연환산 수익률)</div></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret1y"><span>1년(%) <span class="sort-icon"></span></span><div class="mt-0.5 text-[10px] font-normal normal-case tracking-normal text-slate-400">(연환산 수익률)</div></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="aum">순자산(억원) <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="fee">총보수 / TER(연%) <span class="sort-icon"></span></th>
-              <th class="whitespace-nowrap px-3 py-3 text-center">기준일</th>
-              <th class="whitespace-nowrap px-4 py-3 text-center">공식 · FunETF · TO+</th>
+              <th class="cursor-pointer whitespace-nowrap px-3 py-3 hover:text-slate-900" data-sort="name">종목명 / 코드 <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="ytm">YTM / 참고금리 <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="duration">듀레이션(년) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="nav">NAV / 현재가(원) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="ret1m"><span>1개월(%) <span class="sort-icon"></span></span><div class="mt-0.5 text-[10px] font-normal normal-case tracking-normal text-slate-400">(연환산 수익률)</div></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="ret3m"><span>3개월(%) <span class="sort-icon"></span></span><div class="mt-0.5 text-[10px] font-normal normal-case tracking-normal text-slate-400">(연환산 수익률)</div></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="ret6m"><span>6개월(%) <span class="sort-icon"></span></span><div class="mt-0.5 text-[10px] font-normal normal-case tracking-normal text-slate-400">(연환산 수익률)</div></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="ret1y"><span>1년(%) <span class="sort-icon"></span></span><div class="mt-0.5 text-[10px] font-normal normal-case tracking-normal text-slate-400">(연환산 수익률)</div></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="aum">순자산(억원) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-2 py-3 text-right hover:text-slate-900" data-sort="fee">총보수 / TER <span class="sort-icon"></span></th>
+              <th class="whitespace-nowrap px-2 py-3 text-center">기준일</th>
+              <th class="whitespace-nowrap px-3 py-3 text-center">공식 · FunETF · TO+</th>
             </tr>
           </thead>
           <tbody id="etfTableBody" class="divide-y divide-slate-100 bg-white">
@@ -752,7 +752,7 @@
       const sub = ann === null
         ? ''
         : `<div class="tabular-nums text-[10px] font-normal text-slate-400" title="연환산 = ((1 + 기간수익률) ^ (365/${days}일) − 1), 복리 기준">(연환산 ${fmtNum(ann, 2, '%')})</div>`;
-      return `<td class="whitespace-nowrap px-3 py-3 text-right"><div class="tabular-nums ${valueClass}">${fmtNum(ret, 2, '%')}</div>${sub}</td>`;
+      return `<td class="whitespace-nowrap px-2 py-3 text-right"><div class="tabular-nums ${valueClass}">${fmtNum(ret, 2, '%')}</div>${sub}</td>`;
     }
 
     // TER(합성총보수 = 총보수 + 기타비용) 표기. 값이 없거나 0(미공시)이면 표시하지 않는다.
@@ -1111,7 +1111,7 @@
       });
 
       if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="12" class="px-4 py-10 text-center text-sm text-slate-400">검색 조건에 일치하는 ETF가 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" class="px-3 py-10 text-center text-sm text-slate-400">검색 조건에 일치하는 ETF가 없습니다.</td></tr>`;
         return;
       }
 
@@ -1153,29 +1153,26 @@
 
         return `
           <tr data-code="${e.code}" class="cursor-pointer transition-colors ${rowClass}">
-            <td class="whitespace-nowrap px-4 py-3">
-              <div class="flex items-center gap-1.5">
-                ${catBadge}
-                ${e.officialUrl
-                  ? `<a href="${e.officialUrl}" target="_blank" rel="noopener noreferrer" title="운용사 공식 페이지에서 YTM·듀레이션 직접 검산" class="group inline-flex items-center gap-1 font-bold text-slate-900 hover:text-indigo-700 hover:underline">${e.name}<i data-lucide="external-link" class="h-3 w-3 text-slate-300 group-hover:text-indigo-600"></i></a>`
-                  : `<span class="font-bold text-slate-900">${e.name}</span>`}
-              </div>
-              <div class="mt-0.5 text-[11px] text-slate-500">${e.code} · ${e.issuer}</div>
+            <td class="px-3 py-3 align-top">
+              ${e.officialUrl
+                ? `<a href="${e.officialUrl}" target="_blank" rel="noopener noreferrer" title="운용사 공식 페이지에서 YTM·듀레이션 직접 검산" class="group inline-flex max-w-[150px] flex-wrap items-center gap-1 font-bold leading-snug break-keep text-slate-900 hover:text-indigo-700 hover:underline">${e.name}<i data-lucide="external-link" class="h-3 w-3 shrink-0 text-slate-300 group-hover:text-indigo-600"></i></a>`
+                : `<span class="max-w-[150px] font-bold leading-snug break-keep text-slate-900">${e.name}</span>`}
+              <div class="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-500">${catBadge}<span>${e.code} · ${e.issuer}</span></div>
             </td>
-            <td class="whitespace-nowrap px-3 py-3 text-right">${ytmCell}</td>
-            <td class="whitespace-nowrap px-3 py-3 text-right">${durCell}</td>
-            <td class="whitespace-nowrap px-3 py-3 text-right">${navCell}</td>
+            <td class="whitespace-nowrap px-2 py-3 text-right">${ytmCell}</td>
+            <td class="whitespace-nowrap px-2 py-3 text-right">${durCell}</td>
+            <td class="whitespace-nowrap px-2 py-3 text-right">${navCell}</td>
             ${retCell(e.ret1m, 'ret1m', 'font-medium text-slate-700')}
             ${retCell(e.ret3m, 'ret3m', 'font-medium text-slate-700')}
             ${retCell(e.ret6m, 'ret6m', 'font-medium text-slate-700')}
             ${retCell(e.ret1y, 'ret1y', 'font-bold text-slate-900')}
-            <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right font-medium text-slate-700">${fmtInt(e.aum)}</td>
-            <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right">
+            <td class="tabular-nums whitespace-nowrap px-2 py-3 text-right font-medium text-slate-700">${fmtInt(e.aum)}</td>
+            <td class="tabular-nums whitespace-nowrap px-2 py-3 text-right">
               <div class="font-semibold text-slate-800">${fmtNum(e.fee, e.fee < 0.01 ? 4 : 3, '%')}</div>
               ${terLine(e)}
             </td>
-            <td class="tabular-nums whitespace-nowrap px-3 py-3 text-center text-[11px] text-slate-500">${e.asOf}</td>
-            <td class="whitespace-nowrap px-4 py-3 text-center">
+            <td class="tabular-nums whitespace-nowrap px-2 py-3 text-center text-[11px] text-slate-500">${e.asOf}</td>
+            <td class="whitespace-nowrap px-3 py-3 text-center">
               <div class="flex flex-nowrap items-center justify-center gap-1">${links.join('') || '—'}</div>
             </td>
           </tr>

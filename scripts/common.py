@@ -86,7 +86,11 @@ def get_text(url: str) -> Optional[str]:
 
 
 def fetch_samsung_ytm() -> Dict[str, Dict[str, Any]]:
-    """삼성자산운용 KODEX 공식 YTM/듀레이션 목록 API (전 종목, 기준일 포함)."""
+    """삼성자산운용 KODEX 공식 YTM/듀레이션 목록 API (전 종목, 기준일 포함).
+
+    woRsgDt(존속기한)가 있으면 maturity로 함께 돌려준다(만기매칭 채권의
+    만기일 동기화용). fid는 공식 상품 페이지 URL을 만드는 데 쓴다.
+    """
     url = "https://m.samsungfund.com/api/v1/kodex/ytm.do?pageRows=200"
     payload = get_json(url, referer="https://m.samsungfund.com/etf/product/ytm.do")
     if not payload:
@@ -98,7 +102,63 @@ def fetch_samsung_ytm() -> Dict[str, Dict[str, Any]]:
         dur = to_float(item.get("dur"))
         if not code or (ytm is None and dur is None):
             continue
-        out[code] = {"ytm": ytm, "duration": dur, "date": dotted(item.get("gijunYMD"))}
+        fid = str(item.get("fid") or "").strip()
+        out[code] = {
+            "ytm": ytm,
+            "duration": dur,
+            "date": dotted(item.get("gijunYMD")),
+            "maturity": dotted(item.get("woRsgDt")),
+            "url": (
+                f"https://www.samsungfund.com/etf/product/view.do?id={fid}"
+                if fid and fid != "-" else None
+            ),
+        }
+    return out
+
+
+def parse_kr_amount(text: Any) -> Optional[float]:
+    """'11조 9,886억' / '2,496억' → 119886.0 / 2496.0 (억원)."""
+    if not text:
+        return None
+    m = re.search(r"(?:([0-9,]+)\s*조)?\s*([0-9,]+(?:\.\d+)?)\s*억", str(text))
+    if not m:
+        return None
+    jo = float(m.group(1).replace(",", "")) if m.group(1) else 0.0
+    eok = float(m.group(2).replace(",", ""))
+    return jo * 10000 + eok
+
+
+NAVER_INTEGRATION_URL = "https://m.stock.naver.com/api/stock/{code}/integration"
+NAVER_MOBILE_UA = (
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
+    "AppleWebKit/605.1.15 Mobile/15E148"
+)
+
+
+def fetch_naver_official_nav(codes: List[str]) -> Dict[str, Dict[str, Any]]:
+    """네이버 종목 종합 API의 공식 기준가(NAV)·순자산(억원).
+    네이버 ETF 목록의 nav는 실시간 추정치에 가까워 공식 기준가와 다르고,
+    목록의 marketSum은 시가총액이라 공식 순자산(totalNav)과 다르다
+    (예 0119H0: 시가총액 5,202억 vs 순자산 5,200억). 공식 값을 여기서 읽는다.
+    실패한 종목은 비워 두어 기존 값을 보존한다."""
+    out: Dict[str, Dict[str, Any]] = {}
+    headers = {"User-Agent": NAVER_MOBILE_UA, "Accept": "application/json"}
+    for code in codes:
+        try:
+            resp = SESSION.get(
+                NAVER_INTEGRATION_URL.format(code=code), headers=headers, timeout=TIMEOUT
+            )
+            resp.raise_for_status()
+            payload = resp.json() or {}
+        except Exception as exc:
+            log(f"[WARN] Naver official NAV fetch failed for {code}: {exc}")
+            continue
+        ind = payload.get("etfKeyIndicator") or {}
+        nav = to_float(ind.get("nav"))
+        aum = parse_kr_amount(ind.get("totalNav"))
+        if nav or aum:
+            out[code] = {"nav": nav, "aum": aum}
+    log(f"[INFO] Naver official NAV: {len(out)}건")
     return out
 
 

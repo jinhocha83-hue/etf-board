@@ -23,6 +23,7 @@ from common import (  # noqa: E402  (스크립트 직접 실행 기준 import)
     SESSION,
     TIMEOUT,
     dotted,
+    fetch_naver_official_nav,
     fetch_samsung_ytm,
     fetch_toplus_catalog,
     get_json,
@@ -286,6 +287,52 @@ def apply_override(bond: Dict[str, Any], override: Optional[Dict[str, Any]]) -> 
     return changed
 
 
+def apply_market_fields(
+    bond: Dict[str, Any],
+    live: Dict[str, Any],
+    official_info: Optional[Dict[str, Any]],
+) -> None:
+    """시세는 네이버 목록(전일 종가), 순자산은 공식 totalNav를 우선 반영한다.
+
+    목록 API의 marketSum은 시가총액이라 공식 순자산과 미세하게 다르다
+    (예 0119H0: 시가총액 5,202억 vs 순자산 5,200억). 공식 조회가 실패하면
+    목록 marketSum으로 떨어지고, 둘 다 없으면 기존 값을 보존한다.
+    """
+    if live.get("price"):
+        bond["price"] = live["price"]
+    if official_info and official_info.get("aum") is not None:
+        bond["aum"] = int(round(float(official_info["aum"])))
+    elif live.get("aum") is not None:
+        bond["aum"] = live["aum"]
+
+
+def apply_official_maturity(bond: Dict[str, Any], official: Optional[Dict[str, Any]]) -> bool:
+    """운용사가 고시한 존속기한·상품 URL이 있으면 만기일과 공식 링크를 맞춘다.
+
+    KODEX(samsung) API의 woRsgDt는 운용사 공시 존속기한(YYYY.MM.DD)이다.
+    예전에 월말로 추정해 둔 만기일(예 2027-12-15)을 공식 날짜(2027-12-14)로
+    고치고, 공식 URL이 비어 있으면 채운다. 없으면 아무것도 바꾸지 않는다.
+    """
+    if not official:
+        return False
+    changed = False
+    maturity = official.get("maturity")
+    if isinstance(maturity, str) and re.match(r"^\d{4}\.\d{2}\.\d{2}$", maturity):
+        iso = maturity.replace(".", "-")
+        if bond.get("maturityDate") != iso:
+            bond["maturityDate"] = iso
+            bond["maturityYear"] = int(iso[:4])
+            changed = True
+        if bond.get("maturityLabel") != maturity:
+            bond["maturityLabel"] = maturity
+            changed = True
+    url = official.get("url")
+    if url and not bond.get("officialUrl"):
+        bond["officialUrl"] = url
+        changed = True
+    return changed
+
+
 def make_new_bond(live: Dict[str, Any]) -> Dict[str, Any]:
     """신규 상장 자동감지 종목의 초기 레코드. toPlusUrl은 카탈로그 조회로 채운다."""
     b = {
@@ -324,6 +371,8 @@ def main() -> None:
     # TO+ 상품 링크용 카탈로그. 실패해도 기존 toPlusUrl은 그대로 보존된다.
     to_plus_catalog = fetch_toplus_catalog()
     log(f"[INFO] TO+ catalog: {len(to_plus_catalog)}종목")
+    # 공식 순자산(억원): 목록 API의 marketSum(시가총액) 대신 totalNav를 쓴다.
+    official_nav = fetch_naver_official_nav([b["code"] for b in live_list])
 
     updated_bonds: List[Dict[str, Any]] = []
     for live in live_list:
@@ -331,15 +380,13 @@ def main() -> None:
         if code in existing_by_code:
             b = dict(existing_by_code[code])
             b["isNew"] = False
-            if live.get("price"):
-                b["price"] = live["price"]
-            if live.get("aum") is not None:
-                b["aum"] = live["aum"]
             # ret1m·ret3m·ret1y는 FunETF 기간수익률(NAV·분배금 재투자 기준) 스냅샷값이다.
             # 네이버 목록의 threeMonthEarnRate는 종가 기준이라 기준이 달라 덮어쓰지 않는다.
         else:
             b = make_new_bond(live)
             log(f"[NEW] Auto-discovered ETF: {b['name']} ({code})")
+
+        apply_market_fields(b, live, official_nav.get(code))
 
         # TO+ 상품 링크: 기존 값은 보존하고, 카탈로그에서 찾으면 채운다.
         if to_plus_catalog:
@@ -349,6 +396,7 @@ def main() -> None:
 
         official = resolve_official(b, samsung)
         if official:
+            apply_official_maturity(b, official)
             ytm = official.get("ytm")
             dur = official.get("duration")
             src_date = official.get("date")
