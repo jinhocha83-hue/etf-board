@@ -156,6 +156,82 @@ def fetch_naver_market() -> Dict[str, Dict[str, Any]]:
     return out
 
 
+NAVER_INTEGRATION_URL = "https://m.stock.naver.com/api/stock/{code}/integration"
+NAVER_MOBILE_UA = (
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) "
+    "AppleWebKit/605.1.15 Mobile/15E148"
+)
+FUNETF_SEARCH_URL = "https://www.funetf.co.kr/api/public/main/search/all?schVal={code}"
+
+
+def parse_kr_amount(text: Any) -> Optional[float]:
+    """'11조 9,886억' / '2,496억' → 119886.0 / 2496.0 (억원)."""
+    if not text:
+        return None
+    m = re.search(r"(?:([0-9,]+)\s*조)?\s*([0-9,]+(?:\.\d+)?)\s*억", str(text))
+    if not m:
+        return None
+    jo = float(m.group(1).replace(",", "")) if m.group(1) else 0.0
+    eok = float(m.group(2).replace(",", ""))
+    return jo * 10000 + eok
+
+
+def fetch_naver_official_nav(codes: List[str]) -> Dict[str, Dict[str, Any]]:
+    """네이버 종목 종합 API의 공식 기준가(NAV)·순자산(억원).
+    네이버 ETF 목록의 nav는 실시간 추정치에 가까워 공식 기준가와 다르므로
+    (예 476450: 목록 53,393 vs 기준가 53,371.20) 공식 기준가를 여기서 읽는다.
+    실패한 종목은 비워 둔쪽 기존 값을 보존한다."""
+    out: Dict[str, Dict[str, Any]] = {}
+    headers = {"User-Agent": NAVER_MOBILE_UA, "Accept": "application/json"}
+    for code in codes:
+        try:
+            resp = SESSION.get(
+                NAVER_INTEGRATION_URL.format(code=code), headers=headers, timeout=TIMEOUT
+            )
+            resp.raise_for_status()
+            payload = resp.json() or {}
+        except Exception as exc:
+            log(f"[WARN] Naver official NAV fetch failed for {code}: {exc}")
+            continue
+        ind = payload.get("etfKeyIndicator") or {}
+        nav = to_float(ind.get("nav"))
+        aum = parse_kr_amount(ind.get("totalNav"))
+        if nav or aum:
+            out[code] = {"nav": nav, "aum": aum}
+    log(f"[INFO] Naver official NAV: {len(out)}건")
+    return out
+
+
+def fetch_funetf_returns(codes: List[str]) -> Dict[str, Dict[str, Any]]:
+    """FunETF 통합검색 API의 기간수익률(1개월·3개월·6개월·1년, NAV 기준).
+    FunETF는 해외·데이터센터 IP를 Cloudflare로 막으므로(러너 403) 보통은
+    비어 돌아오고, 그때는 기존 FunETF 스냅샷값을 그대로 보존한다."""
+    out: Dict[str, Dict[str, Any]] = {}
+    for i, code in enumerate(codes):
+        data = get_json(FUNETF_SEARCH_URL.format(code=code), referer="https://www.funetf.co.kr/")
+        if not data:
+            if i == 0:
+                log("[WARN] FunETF 조회 불가(러너 403 등) → 기간수익률 4종 기존값 보존")
+                return {}
+            continue
+        content = (data.get("etfList") or {}).get("content") or []
+        hit = next((x for x in content if str(x.get("sotCd")) == code), None)
+        if not hit:
+            continue
+        row: Dict[str, Any] = {}
+        for key, field in (
+            ("ret1m", "suikRt1"), ("ret3m", "suikRt3"),
+            ("ret6m", "suikRt6"), ("ret1y", "suikRt12"),
+        ):
+            value = to_float(hit.get(field))
+            if value is not None:
+                row[key] = round(value, 2)
+        if row:
+            out[code] = row
+    log(f"[INFO] FunETF returns: {len(out)}건")
+    return out
+
+
 def parse_hana(text: str) -> Dict[str, Any]:
     """하나자산운용 1Q ETF 공식 페이지."""
     out: Dict[str, Any] = {}
@@ -397,6 +473,8 @@ def update_single_etf(
     resolved: Optional[Tuple[Optional[Dict[str, Any]], str]] = None,
     reference_date: Optional[str] = None,
     override: Optional[Dict[str, Any]] = None,
+    official_nav: Optional[Dict[str, Any]] = None,
+    fun_returns: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     updated = dict(etf)
     if resolved is None:
@@ -449,17 +527,30 @@ def update_single_etf(
     if market:
         if market.get("price"):
             updated["price"] = int(round(market["price"]))
-        if market.get("ret3m") is not None:
-            updated["ret3m"] = round(market["ret3m"], 2)
+        # 기간수익률(ret1m·ret3m·ret6m·ret1y)은 모두 FunETF 기간수익률(NAV·분배금 재투자 기준)
+        # 스냅샷값이다. 네이버 목록 API의 threeMonthEarnRate는 산출 기준이 달라 FunETF와
+        # 값이 어긋나므로(ret3m만 최대 0.02%p 차이) 자동갱신에서 덮어쓰지 않고 네 값 모두 보존한다.
+        # FunETF는 해외·데이터센터 IP를 Cloudflare로 막으므로(러너 403) 브라우저로 조회해 반영한다.
         if market.get("aum"):
             updated["aum"] = int(round(market["aum"]))
-        official_nav = official.get("nav") if official else None
-        nav = market.get("nav") or official_nav
-        if nav:
-            updated["nav"] = round(float(nav), 2)
         notes.append("시세/순자산 갱신")
+
+    # 공식 기준가(NAV)·순자산: 네이버 공식 기준가가 우선, 없으면 운용사 공식 페이지 값.
+    # 목록 API의 nav는 실시간 추정치에 가까워 쓰지 않는다. 실패 시 기존 값을 보존한다.
+    if official_nav and official_nav.get("nav"):
+        updated["nav"] = round(float(official_nav["nav"]), 2)
     elif official and official.get("nav"):
         updated["nav"] = round(float(official["nav"]), 2)
+    if official_nav and official_nav.get("aum"):
+        updated["aum"] = int(round(official_nav["aum"]))
+
+    # FunETF 기간수익률(NAV 기준)이 조회된 날에만 1개월·3개월·6개월·1년을 함께 갱신한다.
+    if fun_returns:
+        for key in ("ret1m", "ret3m", "ret6m", "ret1y"):
+            value = fun_returns.get(key)
+            if value is not None:
+                updated[key] = round(float(value), 2)
+        notes.append("FunETF 기간수익률 4종 갱신")
 
     # 공식 YTM이 원래 없는 종목(합성 ETF 등)이라도 네이버 시세·순자산이 갱신되면
     # 기준일이 과거에 멈추지 않도록 정상 파싱된 시장 기준일(보통 전영업일)로 보완한다.
@@ -615,8 +706,15 @@ def main() -> None:
     )
     log(f"[INFO] market reference date: {reference_date}")
 
+    codes = [item["code"] for item in data.get("etfs", [])]
+    official_nav = fetch_naver_official_nav(codes)
+    fun_returns = fetch_funetf_returns(codes)
     data["etfs"] = [
-        update_single_etf(item, samsung, naver, res, reference_date, overrides.get(item["code"]))
+        update_single_etf(
+            item, samsung, naver, res, reference_date, overrides.get(item["code"]),
+            official_nav=official_nav.get(item["code"]),
+            fun_returns=fun_returns.get(item["code"]),
+        )
         for item, res in zip(data.get("etfs", []), resolved)
     ]
     data["updatedAt"] = today_str

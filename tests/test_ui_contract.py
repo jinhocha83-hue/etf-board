@@ -1,0 +1,47 @@
+"""머니마켓 보드(index.html) 6개월 수익률 컬럼 계약 테스트.
+
+네트워크·브라우저 없이 HTML 원문에서 컬럼·연환산 기준·정렬·CSV·차트 탭이
+서로 어긋나지 않았는지 확인한다.
+"""
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+HTML = (ROOT / "index.html").read_text(encoding="utf-8")
+
+
+class TestRet6mColumn(unittest.TestCase):
+    def test_header_sits_between_3m_and_1y(self):
+        i3 = HTML.index('data-sort="ret3m"')
+        i6 = HTML.index('data-sort="ret6m"')
+        i12 = HTML.index('data-sort="ret1y"')
+        self.assertLess(i3, i6)
+        self.assertLess(i6, i12)
+        block = HTML[i6:i12]
+        self.assertIn("6개월(%)", block)
+        self.assertIn("(연환산 수익률)", block)
+
+    def test_annualize_uses_182_days_and_footnote_says_so(self):
+        m = re.search(r"const ANNUALIZE_DAYS = \{([^}]*)\};", HTML)
+        self.assertIsNotNone(m)
+        self.assertRegex(m.group(1), r"ret6m:\s*182")
+        self.assertIn("6개월=182일", HTML)
+
+    def test_ret_cell_and_csv_include_ret6m(self):
+        self.assertIn("retCell(e.ret6m, 'ret6m'", HTML)
+        self.assertIn("'6개월(%)'", HTML)
+        self.assertIn("e.ret6m ?? ''", HTML)
+
+    def test_bar_chart_has_6m_metric(self):
+        self.assertIn('data-metric="ret6m"', HTML)
+        self.assertIn("ret6m: { label: '6개월 수익률 (%)'", HTML)
+
+    def test_empty_state_colspan_matches_12_columns(self):
+        self.assertIn('colspan="12"', HTML)
+        thead = HTML[HTML.index("<thead"):HTML.index("</thead>")]
+        self.assertEqual(thead.count("<th "), 12)
+
+
+if __name__ == "__main__":
+    unittest.main()

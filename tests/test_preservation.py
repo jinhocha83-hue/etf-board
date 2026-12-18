@@ -87,6 +87,60 @@ class TestPreservationInvariant(unittest.TestCase):
         self.assertEqual(ok["ter"], 0.05)
         self.assertEqual(ok["realCost"], 0.0621)
 
+    def test_period_returns_survive_without_funetf(self):
+        # 기간수익률 4종은 모두 FunETF NAV 기준 스냅샷값이다.
+        # 네이버 목록 API의 threeMonthEarnRate(종가 기준)는 기준이 달라
+        # 자동갱신에서 덮어쓰지 않고 네 값을 모두 보존한다.
+        row = dict(BASE_ETF, ret1m=0.33, ret3m=0.97, ret6m=1.90, ret1y=3.52)
+        naver = {"0043B0": {"price": 102200, "nav": 102195.0, "ret3m": 0.99, "aum": 46000}}
+        failed = etf.update_single_etf(
+            dict(row), {}, naver, (None, etf.OFFICIAL_FETCH_FAILED), "2026.12.16", None
+        )
+        self.assertEqual(
+            (failed["ret1m"], failed["ret3m"], failed["ret6m"], failed["ret1y"]),
+            (0.33, 0.97, 1.90, 3.52),
+        )
+
+        official = {"ytm": 3.9, "duration": 0.14, "date": "2026.12.15"}
+        ok = etf.update_single_etf(
+            dict(row), {}, naver, (official, etf.OFFICIAL_OK), "2026.12.16", None
+        )
+        self.assertEqual(ok["ret3m"], 0.97)
+        self.assertEqual(ok["ret6m"], 1.90)
+
+        new_row = dict(BASE_ETF, ret6m=None)
+        still_none = etf.update_single_etf(
+            new_row, {}, naver, (None, etf.OFFICIAL_FETCH_FAILED), "2026.12.16", None
+        )
+        self.assertIsNone(still_none["ret6m"])
+
+    def test_funetf_returns_update_all_four_together(self):
+        row = dict(BASE_ETF, ret1m=0.31, ret3m=0.96, ret6m=1.90, ret1y=3.4)
+        fun = {"ret1m": 0.37, "ret3m": 1.02, "ret6m": 1.85, "ret1y": 3.42}
+        out = etf.update_single_etf(
+            row, {}, {}, (None, etf.OFFICIAL_FETCH_FAILED), "2026.12.16", None,
+            fun_returns=fun,
+        )
+        self.assertEqual(
+            (out["ret1m"], out["ret3m"], out["ret6m"], out["ret1y"]),
+            (0.37, 1.02, 1.85, 3.42),
+        )
+
+    def test_official_nav_beats_list_nav(self):
+        # 네이버 목록 nav는 실시간 추정치(53393)라 공식 기준가(53371.20)를 쓴다.
+        naver = {"0043B0": {"price": 53390, "nav": 53393.0, "aum": 2497}}
+        out = etf.update_single_etf(
+            dict(BASE_ETF), {}, naver, (None, etf.OFFICIAL_NO_SOURCE), "2026.12.17", None,
+            official_nav={"nav": 53371.2, "aum": 2496.0},
+        )
+        self.assertEqual(out["nav"], 53371.2)
+        self.assertEqual(out["aum"], 2496)
+
+    def test_parse_kr_amount(self):
+        self.assertEqual(etf.parse_kr_amount("11조 9,886억"), 119886.0)
+        self.assertEqual(etf.parse_kr_amount("2,496억"), 2496.0)
+        self.assertIsNone(etf.parse_kr_amount("-"))
+
     def test_bond_override_only_changes_on_difference(self):
         bond = {
             "code": "480260",

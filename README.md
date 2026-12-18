@@ -27,7 +27,9 @@
 | KIWOOM 공식 YTM·듀레이션 | 키움투자자산운용 상품 페이지 (서버가 중간 인증서를 누락해 AIA로 체인을 보완해 검증) |
 | RISE 공식 YTM·듀레이션 | KB자산운용 RISE 상품 페이지 상단 고시줄(`YYYY. MM. DD 기준 ETF YTM: x, 듀레이션: y`) |
 | TIGER 공식 YTM·듀레이션 | 미래에셋 TIGER ETF 상품 페이지 (해외·데이터센터 IP 403 차단 시 `data/official_overrides.json`의 직접 확인값 → 그것도 없으면 기존 검증 값 보존) |
-| 시세·기준가(NAV)·순자산·3개월 수익률 | 네이버 금융 ETF 목록 API |
+| 현재가(종가)·순자산(목API) | 네이버 금융 ETF 목록 API |
+| 기준가(NAV)·순자산(억원) | 네이버 종목 종합 API(`m.stock.naver.com/api/stock/{code}/integration`)의 `etfKeyIndicator.nav`·`totalNav` = 공식 기준가·순자산 (목록 API `nav`는 실시간 추정치라 쓰지 않음) |
+| 기간수익률(`ret1m`·`ret3m`·`ret6m`·`ret1y`) | FunETF 통합검색 API(`/api/public/main/search/all?schVal={code}`)의 `suikRt1`·`suikRt3`·`suikRt6`·`suikRt12` = 상품 상세 '기간별 수익률' 표의 **NAV 기준**(분배금 재투자·세전, 2026.12.17 값). 종가 기준·네이버 수익률과 다름(예 476450 FunETF NAV 0.37/1.02/1.85/3.42 vs 네이버 종가 0.39/1.01/1.87/3.45). FunETF는 데이터센터 IP·러너에서 403으로 막혀 자동갱신은 기존 4종을 보존하고, 조회가 되는 환경(브라우저)에서는 4종을 함께 갱신한다. |
 | KOFR | 한국예탁결제원 KOFR 공시 서비스 (`www.kofr.kr`, 잠정/확정 구분 포함) |
 | CD 91일물 | 금융투자협회 고시 값 (한국경제 데이터센터 게시본) |
 

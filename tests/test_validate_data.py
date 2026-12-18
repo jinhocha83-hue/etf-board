@@ -60,6 +60,26 @@ class TestValidateData(unittest.TestCase):
         self.mutate_json("data/etf_snapshot.json", bad)
         self.assertTrue(any("ytm" in e for e in self.errors()))
 
+    def test_missing_ret6m_is_caught(self):
+        def drop(data):
+            data["etfs"][0].pop("ret6m")
+        self.mutate_json("data/etf_snapshot.json", drop)
+        self.assertTrue(any("ret6m" in e for e in self.errors()))
+
+    def test_out_of_range_ret6m_is_caught(self):
+        def bad(data):
+            data["etfs"][0]["ret6m"] = 999.0
+        self.mutate_json("data/etf_snapshot.json", bad)
+        self.assertTrue(any("ret6m" in e for e in self.errors()))
+
+    def test_null_ret6m_is_allowed_for_short_history(self):
+        # 상장 6개월 미만 종목은 추정하지 않고 null로 둔다.
+        def null_out(data):
+            data["etfs"][0]["ret6m"] = None
+        self.mutate_json("data/etf_snapshot.json", null_out)
+        # JSON만 바꾼 탓에 생기는 내장 스냅샷 불일치는 제외하고 ret6m 오류만 본다.
+        self.assertFalse(any("ret6m" in e for e in self.errors()))
+
     def test_future_asof_is_caught(self):
         def bad(data):
             data["etfs"][0]["asOf"] = "2026.12.31"

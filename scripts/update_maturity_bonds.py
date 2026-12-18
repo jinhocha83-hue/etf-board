@@ -309,12 +309,13 @@ def main() -> None:
                 b["price"] = live["price"]
             if live.get("aum") is not None:
                 b["aum"] = live["aum"]
-            if live.get("ret3m") is not None:
-                b["ret3m"] = live["ret3m"]
+            # ret1m·ret3m·ret1y는 FunETF 기간수익률(NAV·분배금 재투자 기준) 스냅샷값이다.
+            # 네이버 목록의 threeMonthEarnRate는 종가 기준이라 기준이 달라 덮어쓰지 않는다.
         else:
             b = {
                 **live,
                 "ret1m": None,
+                "ret3m": None,
                 "ret1y": None,
                 "fee": None,
                 "ter": None,

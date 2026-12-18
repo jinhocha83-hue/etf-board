@@ -176,6 +176,7 @@
             <button type="button" data-metric="net" class="bar-tab rounded-md px-2.5 py-1 text-slate-600 hover:text-slate-900">실질(YTM−보수)</button>
             <button type="button" data-metric="ret1y" class="bar-tab rounded-md px-2.5 py-1 text-slate-600 hover:text-slate-900">1년 수익률</button>
             <button type="button" data-metric="ret1m" class="bar-tab rounded-md px-2.5 py-1 text-slate-600 hover:text-slate-900">1개월</button>
+            <button type="button" data-metric="ret6m" class="bar-tab rounded-md px-2.5 py-1 text-slate-600 hover:text-slate-900">6개월</button>
             <button type="button" data-metric="fee" class="bar-tab rounded-md px-2.5 py-1 text-slate-600 hover:text-slate-900">총보수</button>
             <button type="button" data-metric="aum" class="bar-tab rounded-md px-2.5 py-1 text-slate-600 hover:text-slate-900">순자산</button>
           </div>
@@ -220,6 +221,7 @@
               <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="nav">NAV / 현재가(원) <span class="sort-icon"></span></th>
               <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret1m"><span>1개월(%) <span class="sort-icon"></span></span><div class="mt-0.5 text-[10px] font-normal normal-case tracking-normal text-slate-400">(연환산 수익률)</div></th>
               <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret3m"><span>3개월(%) <span class="sort-icon"></span></span><div class="mt-0.5 text-[10px] font-normal normal-case tracking-normal text-slate-400">(연환산 수익률)</div></th>
+              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret6m"><span>6개월(%) <span class="sort-icon"></span></span><div class="mt-0.5 text-[10px] font-normal normal-case tracking-normal text-slate-400">(연환산 수익률)</div></th>
               <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret1y"><span>1년(%) <span class="sort-icon"></span></span><div class="mt-0.5 text-[10px] font-normal normal-case tracking-normal text-slate-400">(연환산 수익률)</div></th>
               <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="aum">순자산(억원) <span class="sort-icon"></span></th>
               <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="fee">총보수 / TER(연%) <span class="sort-icon"></span></th>
@@ -233,7 +235,7 @@
         </table>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[11px] text-slate-500">
-        <span>* 수익률은 분배금 재투자 가정 NAV 기준(단, TIGER CD금리투자KIS 3M·1Y는 가격 수익률). 수익률 아래 괄호의 <strong>(연환산 x.xx%)는 연환산 수익률</strong>이며 ((1 + 기간수익률) ^ (365/기간일수) − 1) 복리 기준으로 자동 계산합니다(1개월=30일, 3개월=91일, 1년=365일). <strong>YTM은 각 운용사 공식 페이지 고시값(보수·기타비용 차감 전, 연환산)</strong>이고, 셀 안의 '실질'은 YTM에서 총보수만 뺀 값(기타비용·거래비용·세전)입니다. <strong>TER는 FunETF 합성총보수(총보수 + 기타비용)</strong> 기준이고 2026.12.18 FunETF 조회값입니다. CD 합성 ETF는 구조상 자체 YTM·듀레이션 미공시 시 참고금리 또는 기초지수 듀레이션을 별도 표기했습니다. 종목명을 누르면 운용사 공식 페이지가 열립니다.</span>
+        <span>* 수익률(1개월·3개월·6개월·1년)은 <strong>FunETF 상품 상세 '기간별 수익률' 표의 NAV 기준 값</strong>(분배금 재투자 가정·세전, 2026.12.17 기준)입니다. 같은 표의 종가 기준·네이버 종가 수익률과는 다릅니다(예 476450: NAV 0.37/1.02/1.85/3.42, 종가 0.39/1.01/1.87). NAV는 2026.12.17 공식 기준가, 순자산·TER는 FunETF, 현재가는 2026.12.17 종가 기준입니다. 수익률 아래 괄호의 <strong>(연환산 x.xx%)는 연환산 수익률</strong>이며 ((1 + 기간수익률) ^ (365/기간일수) − 1) 복리 기준으로 자동 계산합니다(1개월=30일, 3개월=91일, 6개월=182일, 1년=365일). <strong>YTM은 각 운용사 공식 페이지 고시값(보수·기타비용 차감 전, 연환산)</strong>이고, 셀 안의 '실질'은 YTM에서 총보수만 뺀 값(기타비용·거래비용·세전)입니다. <strong>TER는 FunETF 합성총보수(총보수 + 기타비용)</strong> 기준이고 2026.12.18 FunETF 조회값입니다. CD 합성 ETF는 구조상 자체 YTM·듀레이션 미공시 시 참고금리 또는 기초지수 듀레이션을 별도 표기했습니다. 종목명을 누르면 운용사 공식 페이지가 열립니다.</span>
         <span id="visibleRowCount" class="font-semibold text-slate-700">12종 표시 중</span>
       </div>
     </section>
@@ -389,17 +391,18 @@
     "ytmType": "공식 YTM",
     "duration": 0.09,
     "durationNote": "공식",
-    "nav": 102749.0,
+    "nav": 102723.61,
     "price": 102735,
-    "ret1m": 0.3,
+    "ret1m": 0.32,
     "ret3m": 0.94,
-    "ret1y": 3.4,
-    "aum": 119899,
+    "ret6m": 1.8,
+    "ret1y": 3.46,
+    "aum": 119886,
     "fee": 0.05,
     "ter": 0.06,
     "asOf": "2026.12.17",
     "officialUrl": "https://m.samsungfund.com/etf/product/view.do?id=2ETFO1",
-    "funUrl": null,
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7488770009",
     "realCost": 0.0649
   },
   {
@@ -411,17 +414,18 @@
     "ytmType": "공식 YTM",
     "duration": 0.15,
     "durationNote": "공식",
-    "nav": 102224.0,
+    "nav": 102197.95,
     "price": 102225,
-    "ret1m": 0.31,
-    "ret3m": 0.96,
-    "ret1y": 3.4,
-    "aum": 45623,
+    "ret1m": 0.33,
+    "ret3m": 0.97,
+    "ret6m": 1.9,
+    "ret1y": 3.52,
+    "aum": 45611,
     "fee": 0.04,
     "ter": 0.05,
     "asOf": "2026.12.11",
     "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR70043B0000",
-    "funUrl": null
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR70043B0000"
   },
   {
     "code": "487340",
@@ -432,17 +436,18 @@
     "ytmType": "공식 YTM",
     "duration": 0.155,
     "durationNote": "공식",
-    "nav": 102582.0,
+    "nav": 102544.47,
     "price": 102585,
     "ret1m": 0.32,
     "ret3m": 0.97,
-    "ret1y": 3.42,
-    "aum": 11662,
+    "ret6m": 1.89,
+    "ret1y": 3.54,
+    "aum": 11657,
     "fee": 0.05,
     "ter": 0.07,
     "asOf": "2026.12.17",
     "officialUrl": "https://www.aceetf.co.kr/fund/K55101EC8482",
-    "funUrl": null
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7487340002"
   },
   {
     "code": "476450",
@@ -453,12 +458,13 @@
     "ytmType": "공식 YTM",
     "duration": 0.214,
     "durationNote": "공식",
-    "nav": 53393.0,
+    "nav": 53371.2,
     "price": 53390,
-    "ret1m": 0.31,
-    "ret3m": 1.03,
-    "ret1y": 3.14,
-    "aum": 2497,
+    "ret1m": 0.37,
+    "ret3m": 1.02,
+    "ret6m": 1.85,
+    "ret1y": 3.42,
+    "aum": 2496,
     "fee": 0.05,
     "ter": 0.07,
     "asOf": "2026.12.17",
@@ -475,17 +481,18 @@
     "ytmType": "공식 YTM",
     "duration": 0.11,
     "durationNote": "공식",
-    "nav": 52816.0,
+    "nav": 52804.6,
     "price": 52815,
-    "ret1m": 0.33,
+    "ret1m": 0.32,
     "ret3m": 0.94,
-    "ret1y": 3.34,
-    "aum": 9488,
+    "ret6m": 1.82,
+    "ret1y": 3.4,
+    "aum": 9486,
     "fee": 0.05,
     "ter": 0.06,
     "asOf": "2026.12.17",
     "officialUrl": "https://www.hanaam.com/1qetf/etf/detail?id=5",
-    "funUrl": null,
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7479080004",
     "realCost": 0.0641
   },
   {
@@ -497,17 +504,18 @@
     "ytmType": "CD 91일 추종",
     "duration": null,
     "durationNote": "합성 미공시",
-    "nav": 1075217.0,
+    "nav": 1075162.71,
     "price": 1075030,
-    "ret1m": 0.28,
-    "ret3m": 0.82,
-    "ret1y": 2.94,
-    "aum": 62838,
+    "ret1m": 0.29,
+    "ret3m": 0.84,
+    "ret6m": 1.6,
+    "ret1y": 3.03,
+    "aum": 62845,
     "fee": 0.02,
     "ter": 0.03,
     "asOf": "2026.12.17",
     "officialUrl": "https://www.samsungfund.com/etf/product/view.do?id=2ETFJ8",
-    "funUrl": "https://www.funetf.co.kr/product/etf/report/2ETFJ8",
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7459580007",
     "realCost": 0.0308
   },
   {
@@ -519,17 +527,18 @@
     "ytmType": "참고(CD 91일)",
     "duration": 0.25,
     "durationNote": "기초지수",
-    "nav": 58354.0,
+    "nav": 58338.18,
     "price": 58350,
-    "ret1m": 0.27,
-    "ret3m": 0.83,
-    "ret1y": 2.82,
-    "aum": 36924,
+    "ret1m": 0.28,
+    "ret3m": 0.84,
+    "ret6m": 1.61,
+    "ret1y": 3.02,
+    "aum": 36916,
     "fee": 0.03,
     "ter": 0.05,
     "asOf": "2026.12.11",
     "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7357870005",
-    "funUrl": null
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7357870005"
   },
   {
     "code": "475630",
@@ -540,12 +549,13 @@
     "ytmType": "참고(CD 1년)",
     "duration": null,
     "durationNote": "합성 미공시",
-    "nav": 1068597.0,
+    "nav": 1068259.16,
     "price": 1068600,
-    "ret1m": 0.34,
+    "ret1m": 0.32,
     "ret3m": 0.91,
-    "ret1y": 3.05,
-    "aum": 12632,
+    "ret6m": 1.71,
+    "ret1y": 3.14,
+    "aum": 12628,
     "fee": 0.0098,
     "ter": 0.02,
     "asOf": "2026.12.11",
@@ -562,17 +572,18 @@
     "ytmType": "CD 91일+CPI",
     "duration": null,
     "durationNote": "합성 미공시",
-    "nav": 1002242.0,
+    "nav": 1001978.01,
     "price": 1002245,
-    "ret1m": 0.28,
+    "ret1m": 0.29,
     "ret3m": 0.86,
-    "ret1y": 2.99,
-    "aum": 4429,
+    "ret6m": 1.64,
+    "ret1y": 3.1,
+    "aum": 4428,
     "fee": 0.0098,
     "ter": 0.03,
     "asOf": "2026.11.27",
     "officialUrl": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7499660009",
-    "funUrl": null
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7499660009"
   },
   {
     "code": "477080",
@@ -583,12 +594,13 @@
     "ytmType": "CD 91일 추종",
     "duration": null,
     "durationNote": "합성 미공시",
-    "nav": 108364.0,
+    "nav": 108337.81,
     "price": 108355,
-    "ret1m": 0.3,
+    "ret1m": 0.29,
     "ret3m": 0.83,
-    "ret1y": 2.9,
-    "aum": 16431,
+    "ret6m": 1.57,
+    "ret1y": 2.97,
+    "aum": 16428,
     "fee": 0.02,
     "ter": 0.04,
     "asOf": "2026.12.01",
@@ -604,11 +616,12 @@
     "ytmType": "참고(CD 91일)",
     "duration": null,
     "durationNote": "합성 미공시",
-    "nav": 111623.0,
+    "nav": 111633.34,
     "price": 111670,
-    "ret1m": 0.29,
+    "ret1m": 0.27,
     "ret3m": 0.81,
-    "ret1y": 2.88,
+    "ret6m": 1.55,
+    "ret1y": 2.95,
     "aum": 1974,
     "fee": 0.03,
     "ter": 0.06,
@@ -625,11 +638,12 @@
     "ytmType": "공식 YTM",
     "duration": null,
     "durationNote": "합성 미공시",
-    "nav": 103305.0,
+    "nav": 103303.35,
     "price": 103300,
-    "ret1m": 0.29,
-    "ret3m": 0.79,
-    "ret1y": 2.88,
+    "ret1m": 0.27,
+    "ret3m": 0.8,
+    "ret6m": 1.53,
+    "ret1y": 2.92,
     "aum": 1380,
     "fee": 0.02,
     "ter": 0.04,
@@ -709,8 +723,8 @@
 
     // 기간 수익률을 연환산 수익률로 바꾼다. 금융투자협회 관행대로 복리 기준:
     //   연환산(%) = ((1 + 기간수익률/100) ^ (365/기간일수) - 1) × 100
-    // 기간 일수는 1개월=30일, 3개월=91일, 1년=365일로 둔다(1년은 연환산해도 같은 값).
-    const ANNUALIZE_DAYS = { ret1m: 30, ret3m: 91, ret1y: 365 };
+    // 기간 일수는 1개월=30일, 3개월=91일, 6개월=182일, 1년=365일로 둔다(1년은 연환산해도 같은 값).
+    const ANNUALIZE_DAYS = { ret1m: 30, ret3m: 91, ret6m: 182, ret1y: 365 };
 
     function annualizedPct(ret, days) {
       if (ret === null || ret === undefined || ret === '') return null;
@@ -911,6 +925,7 @@
         net: { label: '실질 기대수익률 (YTM − 총보수, %)', subtitle: '공식 YTM에서 총보수만 차감한 값 (기타비용·거래비용·세전)', suffix: '%', digits: 2, asc: false },
         ret1y: { label: '1년 수익률 (%)', subtitle: '최근 1년 NAV(분배금 포함) 수익률 비교', suffix: '%', digits: 2, asc: false },
         ret1m: { label: '1개월 수익률 (%)', subtitle: '최근 1개월 NAV 수익률 비교', suffix: '%', digits: 2, asc: false },
+        ret6m: { label: '6개월 수익률 (%)', subtitle: '최근 6개월 NAV(분배금 포함) 수익률 비교', suffix: '%', digits: 2, asc: false },
         fee: { label: '총보수 (연 %)', subtitle: '낮을수록 비용 효율적 (오름차순 정렬)', suffix: '%', digits: 4, asc: true },
         aum: { label: '순자산총액 (억원)', subtitle: '운용 규모(유동성) 비교 (억원)', suffix: '억', digits: 0, asc: false }
       };
@@ -1084,7 +1099,7 @@
       });
 
       if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-10 text-center text-sm text-slate-400">검색 조건에 일치하는 ETF가 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" class="px-4 py-10 text-center text-sm text-slate-400">검색 조건에 일치하는 ETF가 없습니다.</td></tr>`;
         return;
       }
 
@@ -1137,6 +1152,7 @@
             <td class="whitespace-nowrap px-3 py-3 text-right">${navCell}</td>
             ${retCell(e.ret1m, 'ret1m', 'font-medium text-slate-700')}
             ${retCell(e.ret3m, 'ret3m', 'font-medium text-slate-700')}
+            ${retCell(e.ret6m, 'ret6m', 'font-medium text-slate-700')}
             ${retCell(e.ret1y, 'ret1y', 'font-bold text-slate-900')}
             <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right font-medium text-slate-700">${fmtInt(e.aum)}</td>
             <td class="tabular-nums whitespace-nowrap px-3 py-3 text-right">
@@ -1225,7 +1241,7 @@
 
     function exportCSV() {
       const rows = getFilteredSortedEtfs();
-      const headers = ['구분', '종목코드', '종목명', '운용사', 'YTM/참고금리(%)', '지표구분', '듀레이션(년)', 'NAV(원)', '현재가(원)', '1개월(%)', '3개월(%)', '1년(%)', '순자산(억원)', '총보수(%)', '기준일', '공식URL', 'FunETF_URL'];
+      const headers = ['구분', '종목코드', '종목명', '운용사', 'YTM/참고금리(%)', '지표구분', '듀레이션(년)', 'NAV(원)', '현재가(원)', '1개월(%)', '3개월(%)', '6개월(%)', '1년(%)', '순자산(억원)', '총보수(%)', '기준일', '공식URL', 'FunETF_URL'];
       const csvLines = [headers.join(',')];
       rows.forEach(e => {
         const cols = [
@@ -1240,6 +1256,7 @@
           e.price ?? '',
           e.ret1m ?? '',
           e.ret3m ?? '',
+          e.ret6m ?? '',
           e.ret1y ?? '',
           e.aum ?? '',
           e.fee ?? '',

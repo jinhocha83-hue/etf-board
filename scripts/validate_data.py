@@ -143,7 +143,7 @@ class Validator:
             self.check_str(f"{where}.issuer", row.get("issuer"))
             self.check_url(f"{where}.officialUrl", row.get("officialUrl"))
             self.check_url(f"{where}.funUrl", row.get("funUrl"))
-            for key in ("ret1m", "ret3m", "ret1y"):
+            for key in ("ret1m", "ret3m", "ret6m", "ret1y"):
                 self.check_number(
                     f"{where}.{key}", row.get(key), -100.0, 100.0, allow_none=True
                 )
@@ -185,7 +185,7 @@ class Validator:
 
         required = {
             "code", "name", "issuer", "category", "ytm", "ytmType", "duration",
-            "durationNote", "nav", "price", "ret1m", "ret3m", "ret1y", "aum",
+            "durationNote", "nav", "price", "ret1m", "ret3m", "ret6m", "ret1y", "aum",
             "fee", "ter", "asOf", "officialUrl", "funUrl",
         }
         rows = self.check_rows_common(rel, data.get("etfs"), required)
