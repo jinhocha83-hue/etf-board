@@ -8,6 +8,8 @@
 """
 import json
 import re
+import time
+import unicodedata
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -111,6 +113,78 @@ def load_overrides(kind: str) -> Dict[str, Dict[str, Any]]:
     except Exception as exc:
         log(f"[WARN] overrides load failed: {exc}")
         return {}
+
+
+# ------------------------------------------------- TO+ (투자플러스) 링크
+
+TO_PLUS_BASE = "https://to-plus.co.kr"
+TO_PLUS_CATALOG_URL = TO_PLUS_BASE + "/api/v1/search/etf?page={page}&size={size}"
+TO_PLUS_PRODUCT_URL = TO_PLUS_BASE + "/discover/etf/product/{code}"
+TO_PLUS_PAGE_SIZE = 100
+# TO+는 자체 상품코드(예: K55105EC8033)를 쓰므로 단축코드가 아니라 종목명으로 매칭한다.
+# kr-etf-board(scripts/fetch_holdings.py)와 같은 정규화 규칙을 쓴다.
+
+def normalize_etf_name(name: Any) -> str:
+    """종목명 정규화: 공백·'증권상장지수투자신탁' 제거, NFKC, 대문자."""
+    text = unicodedata.normalize("NFKC", str(name or ""))
+    text = text.replace("증권상장지수투자신탁", "")
+    text = re.sub(r"\s+", "", text)
+    return text.upper()
+
+
+def fetch_toplus_catalog() -> Dict[str, str]:
+    """TO+ 전체 ETF 카탈로그를 받아 정규화 종목명 → TO+ 상품코드로 돌려준다.
+
+    실패해도 예외를 던지지 않고 빈 dict를 돌려준다(기존 toPlusUrl 보존).
+    이름이 겹치는 항목은 오매칭을 피하려고 담지 않는다.
+    """
+    seen: Dict[str, Optional[str]] = {}
+    page = 1
+    try:
+        while True:
+            payload = get_json(
+                TO_PLUS_CATALOG_URL.format(page=page, size=TO_PLUS_PAGE_SIZE),
+                referer=TO_PLUS_BASE + "/discover/etf",
+            )
+            if not payload:
+                break
+            rows = payload.get("data") or []
+            meta = payload.get("meta") or {}
+            for row in rows:
+                key = normalize_etf_name(row.get("name"))
+                code = str(row.get("code") or "").strip()
+                if not key or not code:
+                    continue
+                if key in seen and seen[key] != code:
+                    seen[key] = None  # 동명 상품은 매칭하지 않는다
+                elif key not in seen:
+                    seen[key] = code
+            if not meta.get("hasNext") or not rows:
+                break
+            page += 1
+            time.sleep(0.1)
+    except Exception as exc:  # noqa: BLE001 - TO+ 조회 실패는 자동갱신을 막지 않는다
+        log(f"[WARN] TO+ catalog fetch failed: {exc}")
+    return {key: code for key, code in seen.items() if code}
+
+
+def toplus_url_for(name: Any, catalog: Optional[Dict[str, str]]) -> Optional[str]:
+    code = (catalog or {}).get(normalize_etf_name(name))
+    return TO_PLUS_PRODUCT_URL.format(code=code) if code else None
+
+
+def sync_to_plus_url(row: Dict[str, Any], catalog: Optional[Dict[str, str]]) -> bool:
+    """카탈로그에 일치하는 TO+ 상품이 있으면 toPlusUrl을 채우고, 없으면 기존 값을 보존한다.
+
+    키 자체가 없을 때만 null로 만든다(TO+ 미등록 신규상장 종목).
+    """
+    url = toplus_url_for(row.get("name"), catalog)
+    if url:
+        row["toPlusUrl"] = url
+        return True
+    if "toPlusUrl" not in row:
+        row["toPlusUrl"] = None
+    return False
 
 
 # ------------------------------------------------- embedded snapshot sync

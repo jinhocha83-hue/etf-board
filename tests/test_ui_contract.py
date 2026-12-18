@@ -43,5 +43,25 @@ class TestRet6mColumn(unittest.TestCase):
         self.assertEqual(thead.count("<th "), 12)
 
 
+class TestToPlusLinks(unittest.TestCase):
+    """두 보드 모두 공식·FunETF 옆에 TO+ 상품 링크 버튼을 붙인다."""
+
+    def test_index_renders_to_plus_button(self):
+        self.assertIn("공식 · FunETF · TO+", HTML)
+        self.assertIn("if (e.toPlusUrl)", HTML)
+        self.assertIn(">TO+</a>", HTML)
+
+    def test_bonds_renders_to_plus_button(self):
+        bonds_html = (ROOT / "bonds.html").read_text(encoding="utf-8")
+        self.assertIn("공식 · FunETF · TO+", bonds_html)
+        self.assertIn("if (b.toPlusUrl)", bonds_html)
+        self.assertIn(">TO+</a>", bonds_html)
+
+    def test_link_group_stays_on_one_line(self):
+        for name in ("index.html", "bonds.html"):
+            html = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn("flex flex-nowrap items-center justify-center gap-1", html)
+
+
 if __name__ == "__main__":
     unittest.main()

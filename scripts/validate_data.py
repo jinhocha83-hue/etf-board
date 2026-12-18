@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional
 CODE_RE = re.compile(r"^[0-9A-Z]{6}$")
 DOTTED_RE = re.compile(r"^\d{4}\.\d{2}\.\d{2}$")
 ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+TO_PLUS_URL_RE = re.compile(r"^https://to-plus\.co\.kr/discover/etf/product/[A-Za-z0-9]+$")
 BLOCK_RE = re.compile(
     r"/\* BEGIN_GENERATED_INITIAL \*/\n(.*?)\n\s*/\* END_GENERATED_INITIAL \*/", re.S
 )
@@ -143,6 +144,14 @@ class Validator:
             self.check_str(f"{where}.issuer", row.get("issuer"))
             self.check_url(f"{where}.officialUrl", row.get("officialUrl"))
             self.check_url(f"{where}.funUrl", row.get("funUrl"))
+            to_plus_url = row.get("toPlusUrl")
+            if to_plus_url is not None:
+                self.check_url(f"{where}.toPlusUrl", to_plus_url)
+                if isinstance(to_plus_url, str) and not TO_PLUS_URL_RE.match(to_plus_url):
+                    self.err(
+                        f"{where}.toPlusUrl",
+                        f"TO+ 상품 URL 형식이 아닙니다: {to_plus_url!r}",
+                    )
             for key in ("ret1m", "ret3m", "ret6m", "ret1y"):
                 self.check_number(
                     f"{where}.{key}", row.get(key), -100.0, 100.0, allow_none=True
@@ -186,7 +195,7 @@ class Validator:
         required = {
             "code", "name", "issuer", "category", "ytm", "ytmType", "duration",
             "durationNote", "nav", "price", "ret1m", "ret3m", "ret6m", "ret1y", "aum",
-            "fee", "ter", "asOf", "officialUrl", "funUrl",
+            "fee", "ter", "asOf", "officialUrl", "funUrl", "toPlusUrl",
         }
         rows = self.check_rows_common(rel, data.get("etfs"), required)
         for i, row in enumerate(rows):
@@ -223,7 +232,7 @@ class Validator:
             "code", "name", "issuer", "maturityYear", "maturityLabel",
             "maturityDate", "bondType", "rating", "price", "ret1m", "ret3m",
             "ret1y", "aum", "fee", "ter", "ytm", "ytmNote", "duration",
-            "durNote", "officialUrl", "funUrl", "isNew",
+            "durNote", "officialUrl", "funUrl", "toPlusUrl", "isNew",
         }
         rows = self.check_rows_common(rel, data.get("bonds"), required)
         for i, row in enumerate(rows):

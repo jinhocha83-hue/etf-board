@@ -31,10 +31,12 @@ from common import (  # noqa: E402  (스크립트 직접 실행 기준 import)
     TIMEOUT,
     dotted,
     fetch_samsung_ytm,
+    fetch_toplus_catalog,
     get_json,
     get_text,
     load_overrides,
     log,
+    sync_to_plus_url,
     to_float,
 )
 from common import sync_embedded_initial as _sync_embedded_initial  # noqa: E402
@@ -475,6 +477,7 @@ def update_single_etf(
     override: Optional[Dict[str, Any]] = None,
     official_nav: Optional[Dict[str, Any]] = None,
     fun_returns: Optional[Dict[str, Any]] = None,
+    to_plus_catalog: Optional[Dict[str, str]] = None,
 ) -> Dict[str, Any]:
     updated = dict(etf)
     if resolved is None:
@@ -551,6 +554,11 @@ def update_single_etf(
             if value is not None:
                 updated[key] = round(float(value), 2)
         notes.append("FunETF 기간수익률 4종 갱신")
+
+    # TO+ 상품 링크: 카탈로그에 일치하는 상품이 있으면 채우고, 없거나 조회 실패 시 기존 값 보존.
+    if to_plus_catalog:
+        if sync_to_plus_url(updated, to_plus_catalog) and not etf.get("toPlusUrl"):
+            notes.append("TO+ 상품 링크 반영")
 
     # 공식 YTM이 원래 없는 종목(합성 ETF 등)이라도 네이버 시세·순자산이 갱신되면
     # 기준일이 과거에 멈추지 않도록 정상 파싱된 시장 기준일(보통 전영업일)로 보완한다.
@@ -709,11 +717,15 @@ def main() -> None:
     codes = [item["code"] for item in data.get("etfs", [])]
     official_nav = fetch_naver_official_nav(codes)
     fun_returns = fetch_funetf_returns(codes)
+    # TO+ 상품 링크용 카탈로그. 실패해도 기존 toPlusUrl은 그대로 보존된다.
+    to_plus_catalog = fetch_toplus_catalog()
+    log(f"[INFO] TO+ catalog: {len(to_plus_catalog)}종목")
     data["etfs"] = [
         update_single_etf(
             item, samsung, naver, res, reference_date, overrides.get(item["code"]),
             official_nav=official_nav.get(item["code"]),
             fun_returns=fun_returns.get(item["code"]),
+            to_plus_catalog=to_plus_catalog,
         )
         for item, res in zip(data.get("etfs", []), resolved)
     ]

@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import common  # noqa: E402
 import update_etf_data as etf  # noqa: E402
 import update_maturity_bonds as bonds  # noqa: E402
 
@@ -135,6 +136,76 @@ class TestPreservationInvariant(unittest.TestCase):
         )
         self.assertEqual(out["nav"], 53371.2)
         self.assertEqual(out["aum"], 2496)
+
+    def test_to_plus_url_survives_update(self):
+        # TO+ 상품 링크는 수집 스크립트가 덮어쓰지 않는다. 카탈로그가 없거나
+        # 조회가 실패해도 기존 toPlusUrl은 그대로 남아야 한다.
+        url = "https://to-plus.co.kr/discover/etf/product/K55301EI2420"
+        row = dict(BASE_ETF, toPlusUrl=url)
+        failed = etf.update_single_etf(
+            row, {}, {}, (None, etf.OFFICIAL_FETCH_FAILED), "2026.12.16", None
+        )
+        self.assertEqual(failed["toPlusUrl"], url)
+
+        official = {"ytm": 3.9, "duration": 0.14, "date": "2026.12.15"}
+        ok = etf.update_single_etf(
+            dict(row), {}, {}, (official, etf.OFFICIAL_OK), "2026.12.16", None,
+            to_plus_catalog={},
+        )
+        self.assertEqual(ok["toPlusUrl"], url)
+
+    def test_to_plus_url_filled_from_catalog(self):
+        catalog = {common.normalize_etf_name(BASE_ETF["name"]): "K55301EI2420"}
+        row = dict(BASE_ETF, toPlusUrl=None)
+        out = etf.update_single_etf(
+            row, {}, {}, (None, etf.OFFICIAL_FETCH_FAILED), "2026.12.16", None,
+            to_plus_catalog=catalog,
+        )
+        self.assertEqual(
+            out["toPlusUrl"],
+            "https://to-plus.co.kr/discover/etf/product/K55301EI2420",
+        )
+
+    def test_to_plus_url_miss_keeps_existing_and_nulls_new(self):
+        row = {"code": "0043B0", "name": "TIGER 머니마켓액티브",
+               "toPlusUrl": "https://to-plus.co.kr/discover/etf/product/K55301EI2420"}
+        self.assertFalse(common.sync_to_plus_url(row, {}))
+        self.assertEqual(
+            row["toPlusUrl"],
+            "https://to-plus.co.kr/discover/etf/product/K55301EI2420",
+        )
+        fresh = {"code": "000000", "name": "신규상장 ETF"}
+        self.assertFalse(common.sync_to_plus_url(fresh, {}))
+        self.assertIn("toPlusUrl", fresh)
+        self.assertIsNone(fresh["toPlusUrl"])
+
+    def test_toplus_catalog_normalizes_names(self):
+        self.assertEqual(
+            common.normalize_etf_name(" KODEX 머니마켓액티브 "),
+            common.normalize_etf_name("KODEX머니마켓액티브"),
+        )
+        catalog = {
+            common.normalize_etf_name("TIGER 27-04 회사채(A+이상)액티브"): "K55301E99955"
+        }
+        self.assertEqual(
+            common.toplus_url_for("TIGER 27-04회사채(A+이상)액티브", catalog),
+            "https://to-plus.co.kr/discover/etf/product/K55301E99955",
+        )
+        self.assertIsNone(common.toplus_url_for("없는 ETF", catalog))
+
+    def test_new_bond_record_has_to_plus_url(self):
+        live = {"code": "0281M0", "name": "KODEX 29-12 회사채(AA-이상)액티브"}
+        fresh = bonds.make_new_bond(live)
+        self.assertIn("toPlusUrl", fresh)
+        self.assertIsNone(fresh["toPlusUrl"])
+        catalog = {
+            common.normalize_etf_name(live["name"]): "K55105F11481"
+        }
+        self.assertTrue(common.sync_to_plus_url(fresh, catalog))
+        self.assertEqual(
+            fresh["toPlusUrl"],
+            "https://to-plus.co.kr/discover/etf/product/K55105F11481",
+        )
 
     def test_parse_kr_amount(self):
         self.assertEqual(etf.parse_kr_amount("11조 9,886억"), 119886.0)

@@ -24,10 +24,12 @@ from common import (  # noqa: E402  (스크립트 직접 실행 기준 import)
     TIMEOUT,
     dotted,
     fetch_samsung_ytm,
+    fetch_toplus_catalog,
     get_json,
     get_text,
     load_overrides,
     log,
+    sync_to_plus_url,
     to_float,
 )
 from common import sync_embedded_initial as _sync_embedded_initial  # noqa: E402
@@ -284,6 +286,27 @@ def apply_override(bond: Dict[str, Any], override: Optional[Dict[str, Any]]) -> 
     return changed
 
 
+def make_new_bond(live: Dict[str, Any]) -> Dict[str, Any]:
+    """신규 상장 자동감지 종목의 초기 레코드. toPlusUrl은 카탈로그 조회로 채운다."""
+    b = {
+        **live,
+        "ret1m": None,
+        "ret3m": None,
+        "ret1y": None,
+        "fee": None,
+        "ter": None,
+        "ytm": None,
+        "ytmNote": "신규상장 자동감지",
+        "duration": None,
+        "durNote": "미확인",
+        "officialUrl": None,
+        "funUrl": f"https://www.funetf.co.kr/search?schVal={live['code']}",
+        "toPlusUrl": None,
+        "isNew": True,
+    }
+    return b
+
+
 def main() -> None:
     data = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
     existing_by_code = {b["code"]: b for b in data.get("bonds", [])}
@@ -298,6 +321,9 @@ def main() -> None:
     samsung = fetch_samsung_ytm()
     log(f"[INFO] Samsung official YTM rows: {len(samsung)}")
     overrides = load_overrides("bonds")
+    # TO+ 상품 링크용 카탈로그. 실패해도 기존 toPlusUrl은 그대로 보존된다.
+    to_plus_catalog = fetch_toplus_catalog()
+    log(f"[INFO] TO+ catalog: {len(to_plus_catalog)}종목")
 
     updated_bonds: List[Dict[str, Any]] = []
     for live in live_list:
@@ -312,22 +338,14 @@ def main() -> None:
             # ret1m·ret3m·ret1y는 FunETF 기간수익률(NAV·분배금 재투자 기준) 스냅샷값이다.
             # 네이버 목록의 threeMonthEarnRate는 종가 기준이라 기준이 달라 덮어쓰지 않는다.
         else:
-            b = {
-                **live,
-                "ret1m": None,
-                "ret3m": None,
-                "ret1y": None,
-                "fee": None,
-                "ter": None,
-                "ytm": None,
-                "ytmNote": "신규상장 자동감지",
-                "duration": None,
-                "durNote": "미확인",
-                "officialUrl": None,
-                "funUrl": f"https://www.funetf.co.kr/search?schVal={code}",
-                "isNew": True,
-            }
+            b = make_new_bond(live)
             log(f"[NEW] Auto-discovered ETF: {b['name']} ({code})")
+
+        # TO+ 상품 링크: 기존 값은 보존하고, 카탈로그에서 찾으면 채운다.
+        if to_plus_catalog:
+            sync_to_plus_url(b, to_plus_catalog)
+        else:
+            b.setdefault("toPlusUrl", None)
 
         official = resolve_official(b, samsung)
         if official:
