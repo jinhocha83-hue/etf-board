@@ -218,9 +218,9 @@
               <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ytm">공식 YTM / 참고금리 <span class="sort-icon"></span></th>
               <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="duration">듀레이션(년) <span class="sort-icon"></span></th>
               <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="nav">NAV / 현재가(원) <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret1m">1개월(%) <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret3m">3개월(%) <span class="sort-icon"></span></th>
-              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret1y">1년(%) <span class="sort-icon"></span></th>
+              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret1m"><span>1개월(%) <span class="sort-icon"></span></span><div class="mt-0.5 text-[10px] font-normal normal-case tracking-normal text-slate-400">(연환산 수익률)</div></th>
+              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret3m"><span>3개월(%) <span class="sort-icon"></span></span><div class="mt-0.5 text-[10px] font-normal normal-case tracking-normal text-slate-400">(연환산 수익률)</div></th>
+              <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="ret1y"><span>1년(%) <span class="sort-icon"></span></span><div class="mt-0.5 text-[10px] font-normal normal-case tracking-normal text-slate-400">(연환산 수익률)</div></th>
               <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="aum">순자산(억원) <span class="sort-icon"></span></th>
               <th class="cursor-pointer whitespace-nowrap px-3 py-3 text-right hover:text-slate-900" data-sort="fee">총보수 / TER(연%) <span class="sort-icon"></span></th>
               <th class="whitespace-nowrap px-3 py-3 text-center">기준일</th>
@@ -233,7 +233,7 @@
         </table>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[11px] text-slate-500">
-        <span>* 수익률은 분배금 재투자 가정 NAV 기준(단, TIGER CD금리투자KIS 3M·1Y는 가격 수익률). 수익률 아래 괄호의 <strong>(연 x.xx%)는 연환산 수익률</strong>이며 ((1 + 기간수익률) ^ (365/기간일수) − 1) 복리 기준으로 자동 계산합니다(1개월=30일, 3개월=91일, 1년=365일). <strong>YTM은 각 운용사 공식 페이지 고시값(보수·기타비용 차감 전, 연환산)</strong>이고, 셀 안의 '실질'은 YTM에서 총보수만 뺀 값(기타비용·거래비용·세전)입니다. <strong>TER는 FunETF 합성총보수(총보수 + 기타비용)</strong> 기준이고 2026.12.18 FunETF 조회값입니다. CD 합성 ETF는 구조상 자체 YTM·듀레이션 미공시 시 참고금리 또는 기초지수 듀레이션을 별도 표기했습니다. 종목명을 누르면 운용사 공식 페이지가 열립니다.</span>
+        <span>* 수익률은 분배금 재투자 가정 NAV 기준(단, TIGER CD금리투자KIS 3M·1Y는 가격 수익률). 수익률 아래 괄호의 <strong>(연환산 x.xx%)는 연환산 수익률</strong>이며 ((1 + 기간수익률) ^ (365/기간일수) − 1) 복리 기준으로 자동 계산합니다(1개월=30일, 3개월=91일, 1년=365일). <strong>YTM은 각 운용사 공식 페이지 고시값(보수·기타비용 차감 전, 연환산)</strong>이고, 셀 안의 '실질'은 YTM에서 총보수만 뺀 값(기타비용·거래비용·세전)입니다. <strong>TER는 FunETF 합성총보수(총보수 + 기타비용)</strong> 기준이고 2026.12.18 FunETF 조회값입니다. CD 합성 ETF는 구조상 자체 YTM·듀레이션 미공시 시 참고금리 또는 기초지수 듀레이션을 별도 표기했습니다. 종목명을 누르면 운용사 공식 페이지가 열립니다.</span>
         <span id="visibleRowCount" class="font-semibold text-slate-700">12종 표시 중</span>
       </div>
     </section>
@@ -725,7 +725,7 @@
       const ann = annualizedPct(ret, days);
       const sub = ann === null
         ? ''
-        : `<div class="tabular-nums text-[10px] font-normal text-slate-400" title="연환산 = ((1 + 기간수익률) ^ (365/${days}일) − 1), 복리 기준">(연 ${fmtNum(ann, 2, '%')})</div>`;
+        : `<div class="tabular-nums text-[10px] font-normal text-slate-400" title="연환산 = ((1 + 기간수익률) ^ (365/${days}일) − 1), 복리 기준">(연환산 ${fmtNum(ann, 2, '%')})</div>`;
       return `<td class="whitespace-nowrap px-3 py-3 text-right"><div class="tabular-nums ${valueClass}">${fmtNum(ret, 2, '%')}</div>${sub}</td>`;
     }
 
