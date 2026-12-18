@@ -63,5 +63,30 @@ class TestToPlusLinks(unittest.TestCase):
             self.assertIn("flex flex-nowrap items-center justify-center gap-1", html)
 
 
+class TestMmfBoardCounts14(unittest.TestCase):
+    """머니마켓 보드가 14종(머니마켓 7 + CD금리 7) 기준으로 표기되는지 확인한다."""
+
+    def test_static_counts_are_14_and_7(self):
+        self.assertIn('<span id="navMmfCount">14</span>종', HTML)
+        self.assertIn('<span id="headerCount">14</span>종', HTML)
+        self.assertIn('전체 <span id="countAll" class="ml-1 text-slate-400">14</span>', HTML)
+        self.assertIn('머니마켓 <span id="countMmf" class="ml-1 text-slate-400">7</span>', HTML)
+        self.assertIn('CD금리 <span id="countCd" class="ml-1 text-slate-400">7</span>', HTML)
+        self.assertIn('>7종 검증</span>', HTML)
+        self.assertIn('14종 표시 중', HTML)
+
+    def test_bonds_nav_count_is_14(self):
+        bonds_html = (ROOT / "bonds.html").read_text(encoding="utf-8")
+        self.assertIn('<span id="navMmfCount">14</span>종', bonds_html)
+
+    def test_plus_and_rise_removed_from_excluded_list(self):
+        start = HTML.index('id="excludedContent"')
+        excluded = HTML[start:HTML.index("</section>", start)]
+        self.assertNotIn("477050", excluded)
+        self.assertNotIn("455890", excluded)
+        self.assertIn("7종 제외", HTML)
+        self.assertIn("PLUS 국공채머니마켓액티브", excluded)
+
+
 if __name__ == "__main__":
     unittest.main()

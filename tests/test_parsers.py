@@ -56,12 +56,41 @@ class TestIssuerParsers(unittest.TestCase):
         self.assertEqual(out["duration"], 0.91)
         self.assertEqual(out["date"], "2026.12.01")
 
+    def test_parse_plus(self):
+        out = etf.parse_plus(fixture("plus.txt"))
+        self.assertEqual(out["ytm"], 3.93)
+        self.assertEqual(out["duration"], 0.21)
+        self.assertEqual(out["date"], "2026.12.17")
+        self.assertEqual(out["nav"], 52969.0)
+
+    def test_resolve_official_plus_uses_parser_and_reports_failure(self):
+        row = {
+            "code": "477050",
+            "issuer": "한화자산운용",
+            "officialUrl": "https://www.plusetf.co.kr/product/detail?n=006367",
+        }
+        original = etf.get_text_with_repair
+        try:
+            etf.get_text_with_repair = lambda url: fixture("plus.txt")
+            parsed, status = etf.resolve_official(row, {}, {})
+            self.assertEqual(status, etf.OFFICIAL_OK)
+            self.assertEqual(parsed["ytm"], 3.93)
+            self.assertEqual(parsed["duration"], 0.21)
+
+            etf.get_text_with_repair = lambda url: None
+            parsed, status = etf.resolve_official(row, {}, {})
+            self.assertEqual(status, etf.OFFICIAL_FETCH_FAILED)
+            self.assertIsNone(parsed)
+        finally:
+            etf.get_text_with_repair = original
+
     def test_parsers_return_empty_on_no_match(self):
         text = fixture("no_match.txt")
         self.assertEqual(etf.parse_hana(text), {})
         self.assertEqual(etf.parse_kiwoom(text), {})
         self.assertEqual(etf.parse_tiger(text), {})
         self.assertEqual(etf.parse_rise(text), {})
+        self.assertEqual(etf.parse_plus(text), {})
 
 
 class TestBondClassification(unittest.TestCase):

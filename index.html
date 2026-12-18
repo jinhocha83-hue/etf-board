@@ -36,7 +36,7 @@
     <div class="mx-auto flex max-w-[1480px] items-center justify-between gap-2 px-4 py-2 sm:px-6">
       <span class="text-xs font-bold tracking-tight text-slate-200">KR 채권·파킹 ETF 통합 보드</span>
       <div class="inline-flex items-center gap-1 rounded-lg bg-slate-800 p-0.5 text-xs font-semibold">
-        <a href="./index.html" class="rounded-md px-3 py-1 transition-colors bg-indigo-600 text-white shadow-xs">머니마켓 · CD금리 (<span id="navMmfCount">12</span>종)</a>
+        <a href="./index.html" class="rounded-md px-3 py-1 transition-colors bg-indigo-600 text-white shadow-xs">머니마켓 · CD금리 (<span id="navMmfCount">14</span>종)</a>
         <a href="./bonds.html" class="rounded-md px-3 py-1 transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900">만기매칭형 채권 (<span id="navBondCount">15</span>종)</a>
       </div>
     </div>
@@ -60,7 +60,7 @@
             <h1 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">국내 머니마켓 · CD금리 ETF 비교 보드</h1>
             <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
               <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-              검증 데이터 <span id="headerCount">12</span>종
+              검증 데이터 <span id="headerCount">14</span>종
             </span>
           </div>
           <p class="text-xs text-slate-500">운용사 공식 YTM·듀레이션 및 FunETF NAV·기간수익률 기준 · 스냅샷 기준일 <span id="snapshotDateLabel" class="font-medium text-slate-700">2026.11.27</span></p>
@@ -121,7 +121,7 @@
       <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">머니마켓 평균 공식 YTM</span>
-          <span id="kpiMmfBadge" class="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">5종 검증</span>
+          <span id="kpiMmfBadge" class="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">7종 검증</span>
         </div>
         <div class="mt-2 flex items-baseline gap-2">
           <span id="kpiAvgYtm" class="tabular-nums text-2xl font-bold text-indigo-600">-</span>
@@ -192,8 +192,8 @@
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4 sm:px-5">
         <div class="flex flex-wrap items-center gap-2">
           <div id="categoryTabs" class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
-            <button type="button" data-tab="all" class="cat-tab rounded-lg bg-white px-3 py-1.5 text-indigo-600 shadow-sm">전체 <span id="countAll" class="ml-1 text-slate-400">12</span></button>
-            <button type="button" data-tab="mmf" class="cat-tab rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900">머니마켓 <span id="countMmf" class="ml-1 text-slate-400">5</span></button>
+            <button type="button" data-tab="all" class="cat-tab rounded-lg bg-white px-3 py-1.5 text-indigo-600 shadow-sm">전체 <span id="countAll" class="ml-1 text-slate-400">14</span></button>
+            <button type="button" data-tab="mmf" class="cat-tab rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900">머니마켓 <span id="countMmf" class="ml-1 text-slate-400">7</span></button>
             <button type="button" data-tab="cd" class="cat-tab rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900">CD금리 <span id="countCd" class="ml-1 text-slate-400">7</span></button>
           </div>
           <span class="hidden text-xs text-slate-400 sm:inline">컬럼 헤더를 클릭해 정렬할 수 있습니다</span>
@@ -236,7 +236,7 @@
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[11px] text-slate-500">
         <span>* 수익률(1개월·3개월·6개월·1년)은 <strong>FunETF 상품 상세 '기간별 수익률' 표의 NAV 기준 값</strong>(분배금 재투자 가정·세전, 2026.12.17 기준)입니다. 같은 표의 종가 기준·네이버 종가 수익률과는 다릅니다(예 476450: NAV 0.37/1.02/1.85/3.42, 종가 0.39/1.01/1.87). NAV는 2026.12.17 공식 기준가, 순자산·TER는 FunETF, 현재가는 2026.12.17 종가 기준입니다. 수익률 아래 괄호의 <strong>(연환산 x.xx%)는 연환산 수익률</strong>이며 ((1 + 기간수익률) ^ (365/기간일수) − 1) 복리 기준으로 자동 계산합니다(1개월=30일, 3개월=91일, 6개월=182일, 1년=365일). <strong>YTM은 각 운용사 공식 페이지 고시값(보수·기타비용 차감 전, 연환산)</strong>이고, 셀 안의 '실질'은 YTM에서 총보수만 뺀 값(기타비용·거래비용·세전)입니다. <strong>TER는 FunETF 합성총보수(총보수 + 기타비용)</strong> 기준이고 2026.12.18 FunETF 조회값입니다. CD 합성 ETF는 구조상 자체 YTM·듀레이션 미공시 시 참고금리 또는 기초지수 듀레이션을 별도 표기했습니다. 종목명을 누르면 운용사 공식 페이지가 열립니다. 오른쪽 <strong>TO+</strong> 버튼은 한국투자신탁운용 투자플러스(TO+) 상품 페이지로 연결됩니다.</span>
-        <span id="visibleRowCount" class="font-semibold text-slate-700">12종 표시 중</span>
+        <span id="visibleRowCount" class="font-semibold text-slate-700">14종 표시 중</span>
       </div>
     </section>
 
@@ -244,7 +244,7 @@
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
-          <h2 class="text-sm font-bold text-slate-900">단기 파킹 예상 이자 시뮬레이터 (머니마켓 5종 vs 기준금리)</h2>
+          <h2 class="text-sm font-bold text-slate-900">단기 파킹 예상 이자 시뮬레이터 (머니마켓 7종 vs 기준금리)</h2>
           <p class="mt-0.5 text-xs text-slate-500">각 머니마켓 ETF의 공식 YTM에서 총보수를 차감한 순기대수익률 기준으로 예치 기간별 예상 수익을 비교합니다.</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
@@ -271,7 +271,7 @@
         </div>
       </div>
 
-      <div id="simulatorGrid" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div id="simulatorGrid" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <!-- Populated by JS -->
       </div>
     </section>
@@ -282,7 +282,7 @@
         <div class="flex items-center gap-2">
           <i data-lucide="info" class="h-4 w-4 text-slate-400"></i>
           <span class="text-xs font-semibold text-slate-700">리스트에서 제외된 미확인 ETF 안내 및 출처 검증 기준</span>
-          <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">9종 제외</span>
+          <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">7종 제외</span>
         </div>
         <i id="excludedChevron" data-lucide="chevron-down" class="h-4 w-4 text-slate-400 transition-transform"></i>
       </button>
@@ -292,8 +292,6 @@
           아래 종목은 추후 공식 페이지에서 수치를 확인한 뒤 상단 <strong>일일 데이터 업데이트</strong> 메뉴에서 JSON으로 추가하거나 직접 반영할 수 있습니다.
         </p>
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          <div class="rounded-lg bg-slate-50 p-2.5"><span class="font-semibold text-slate-800">RISE 머니마켓액티브 (455890)</span><p class="mt-0.5 text-[11px] text-slate-500">공식 사이트 접근 제한으로 YTM·듀레이션 미확인</p></div>
-          <div class="rounded-lg bg-slate-50 p-2.5"><span class="font-semibold text-slate-800">PLUS 머니마켓액티브 (477050)</span><p class="mt-0.5 text-[11px] text-slate-500">한화 공식 사이트 접근 제한으로 YTM·듀레이션 미확인</p></div>
           <div class="rounded-lg bg-slate-50 p-2.5"><span class="font-semibold text-slate-800">PLUS 국공채머니마켓액티브 (491230)</span><p class="mt-0.5 text-[11px] text-slate-500">한화 공식 사이트 접근 제한으로 YTM·듀레이션 미확인</p></div>
           <div class="rounded-lg bg-slate-50 p-2.5"><span class="font-semibold text-slate-800">WON 국공채머니마켓액티브 (458030)</span><p class="mt-0.5 text-[11px] text-slate-500">우리자산운용 개별 상세 페이지 YTM·듀레이션 미확인</p></div>
           <div class="rounded-lg bg-slate-50 p-2.5"><span class="font-semibold text-slate-800">KODEX 미국머니마켓액티브 (0048J0)</span><p class="mt-0.5 text-[11px] text-slate-500">USD 환노출형 · 공식 페이지 동적 렌더링으로 실시간 YTM 미노출</p></div>
@@ -339,7 +337,7 @@
 
         <!-- Inline Quick Edit Table for MMF YTM & Duration -->
         <div>
-          <h4 class="mb-2 text-xs font-bold text-slate-800">머니마켓 5종 · 공식 YTM / 듀레이션 / NAV 빠른 수정</h4>
+          <h4 class="mb-2 text-xs font-bold text-slate-800">머니마켓 7종 · 공식 YTM / 듀레이션 / NAV 빠른 수정</h4>
           <div class="overflow-x-auto rounded-xl border border-slate-200">
             <table class="min-w-full divide-y divide-slate-200 text-xs">
               <thead class="bg-slate-50 text-[11px] font-semibold text-slate-500">
@@ -499,6 +497,54 @@
     "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7479080004",
     "toPlusUrl": "https://to-plus.co.kr/discover/etf/product/K55102EA1314",
     "realCost": 0.0641
+  },
+  {
+    "code": "477050",
+    "name": "PLUS 머니마켓액티브",
+    "issuer": "한화자산운용",
+    "category": "mmf",
+    "ytm": 3.93,
+    "ytmType": "공식 YTM",
+    "duration": 0.21,
+    "durationNote": "공식",
+    "nav": 52969,
+    "price": 52990,
+    "ret1m": 0.32,
+    "ret3m": 0.99,
+    "ret6m": 1.87,
+    "ret1y": 3.45,
+    "aum": 10132,
+    "fee": 0.05,
+    "ter": 0.07,
+    "asOf": "2026.12.17",
+    "officialUrl": "https://www.plusetf.co.kr/product/detail?n=006367",
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7477050009",
+    "toPlusUrl": "https://to-plus.co.kr/discover/etf/product/K55213E90027",
+    "realCost": 0.0715
+  },
+  {
+    "code": "455890",
+    "name": "RISE 머니마켓액티브",
+    "issuer": "KB자산운용",
+    "category": "mmf",
+    "ytm": 3.84,
+    "ytmType": "공식 YTM",
+    "duration": 0.12,
+    "durationNote": "공식",
+    "nav": 54639.84,
+    "price": 54655,
+    "ret1m": 0.33,
+    "ret3m": 0.94,
+    "ret6m": 1.79,
+    "ret1y": 3.4,
+    "aum": 32243,
+    "fee": 0.05,
+    "ter": 0.06,
+    "asOf": "2026.12.17",
+    "officialUrl": "https://www.kbam.co.kr/products/44E4",
+    "funUrl": "https://www.funetf.co.kr/product/etf/view/KR7455890004",
+    "toPlusUrl": "https://to-plus.co.kr/discover/etf/product/K55223E22581",
+    "realCost": 0.0655
   },
   {
     "code": "459580",
@@ -1221,7 +1267,7 @@
       ];
 
       const topWon = mmfs.length ? mmfs[0].netWon : 0;
-      const cards = [...mmfs.slice(0, 5), ...benchmarks];
+      const cards = [...mmfs.slice(0, 7), ...benchmarks];
 
       grid.innerHTML = cards.map((c, idx) => {
         const isBest = !c.isBenchmark && idx === 0;

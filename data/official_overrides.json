@@ -15,11 +15,25 @@
       "source": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7357870005",
       "checkedAt": "2026.12.14"
     },
+    "455890": {
+      "ytm": 3.84,
+      "duration": 0.12,
+      "asOf": "2026.12.17",
+      "source": "https://www.kbam.co.kr/products/44E4",
+      "checkedAt": "2026.12.18"
+    },
     "475630": {
       "ytm": 3.97,
       "asOf": "2026.12.11",
       "source": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7475630000",
       "checkedAt": "2026.12.14"
+    },
+    "477050": {
+      "ytm": 3.93,
+      "duration": 0.21,
+      "asOf": "2026.12.17",
+      "source": "https://www.plusetf.co.kr/product/detail?n=006367",
+      "checkedAt": "2026.12.18"
     }
   },
   "bonds": {

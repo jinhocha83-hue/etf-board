@@ -287,6 +287,31 @@ def parse_rise(text: str) -> Dict[str, Any]:
     return out
 
 
+def parse_plus(text: str) -> Dict[str, Any]:
+    """한화자산운용 PLUS ETF 상품 페이지 기본정보 고시.
+
+    화면에서는 '기본정보' 영역까지 스크롤해야 보이지만, 값은 별도 XHR이 아니라
+    서버가 렌더링한 HTML 안에 그대로 들어 있다(실시간YTM·전일YTM·듀레이션).
+        실시간YTM … 3.93 % 전일YTM 3.93 % 듀레이션 … 0.21 년
+    기준일은 요약 영역의 '기준가 … 원 ( … ) 2026.12.17 기준'에서 읽는다."""
+    out: Dict[str, Any] = {}
+    m = re.search(r"실시간\s*YTM.{0,120}?([0-9]{1,2}\.[0-9]{1,2})\s*%", text, re.S)
+    if m:
+        out["ytm"] = to_float(m.group(1))
+    m = re.search(r"듀레이션.{0,120}?([0-9]{1,2}\.[0-9]{1,3})\s*년", text, re.S)
+    if m:
+        out["duration"] = to_float(m.group(1))
+    m = re.search(
+        r"기준가\s*[\d,]+\s*원\s*\([^)]*\)\s*(\d{4}\.\d{2}\.\d{2})\s*기준", text, re.S
+    )
+    if m:
+        out["date"] = m.group(1)
+    m = re.search(r"기준가\s*([\d,]+)\s*원", text)
+    if m:
+        out["nav"] = to_float(m.group(1))
+    return out
+
+
 def fetch_rise_official(url: str) -> Tuple[Optional[Dict[str, Any]], str]:
     text = get_text_with_repair(url)
     if not text:
@@ -361,6 +386,14 @@ def resolve_official(
         if not text:
             return None, OFFICIAL_FETCH_FAILED
         parsed = parse_kiwoom(text)
+        return parsed, OFFICIAL_OK if parsed else OFFICIAL_FETCH_FAILED
+
+    # 한화자산운용 PLUS: 상품 페이지 기본정보 고시(서버 렌더링)
+    if "한화자산운용" in issuer:
+        text = get_text_with_repair(url)
+        if not text:
+            return None, OFFICIAL_FETCH_FAILED
+        parsed = parse_plus(text)
         return parsed, OFFICIAL_OK if parsed else OFFICIAL_FETCH_FAILED
 
     # 미래에셋 TIGER: 공식 도메인 → 대체 도메인 순으로 시도
