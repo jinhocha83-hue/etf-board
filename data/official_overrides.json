@@ -1,62 +1,62 @@
 {
   "_note": "GitHub Actions 러너에서 403/접속 차단으로 직접 못 읽는 종목만 담는 보완 파일. 값은 국내 회선 브라우저로 운용사 공식 상품 페이지에서 직접 확인한 것만 적는다. 스크립트는 '공식 페이지 직접 조회가 실패했을 때'만 이 값을 쓰고, 직접 조회가 성공하면 항상 직접 조회 값을 우선한다.",
-  "updatedAt": "2026.12.18",
+  "updatedAt": "2026.12.21",
   "etfs": {
     "0043B0": {
-      "ytm": 3.81,
-      "duration": 0.15,
-      "asOf": "2026.12.11",
+      "ytm": 3.85,
+      "duration": 0.26,
+      "asOf": "2026.12.18",
       "source": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR70043B0000",
-      "checkedAt": "2026.12.14"
+      "checkedAt": "2026.12.21"
     },
     "357870": {
       "ytm": 3.42,
-      "asOf": "2026.12.11",
+      "asOf": "2026.12.18",
       "source": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7357870005",
-      "checkedAt": "2026.12.14"
+      "checkedAt": "2026.12.21"
     },
     "455890": {
-      "ytm": 3.84,
-      "duration": 0.12,
-      "asOf": "2026.12.17",
+      "ytm": 3.83,
+      "duration": 0.11,
+      "asOf": "2026.12.18",
       "source": "https://www.kbam.co.kr/products/44E4",
-      "checkedAt": "2026.12.18"
+      "checkedAt": "2026.12.21"
     },
     "475630": {
-      "ytm": 3.97,
-      "asOf": "2026.12.11",
+      "ytm": 3.91,
+      "asOf": "2026.12.18",
       "source": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7475630000",
-      "checkedAt": "2026.12.14"
+      "checkedAt": "2026.12.21"
     },
     "477050": {
       "ytm": 3.93,
       "duration": 0.21,
-      "asOf": "2026.12.17",
+      "asOf": "2026.12.18",
       "source": "https://www.plusetf.co.kr/product/detail?n=006367",
-      "checkedAt": "2026.12.18"
+      "checkedAt": "2026.12.21"
     }
   },
   "bonds": {
     "480260": {
-      "ytm": 4.09,
+      "ytm": 4.08,
       "duration": 0.38,
-      "asOf": "2026.12.17",
+      "asOf": "2026.12.18",
       "source": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR7480260009",
-      "checkedAt": "2026.12.18"
+      "checkedAt": "2026.12.21"
     },
     "0094K0": {
-      "ytm": 4.41,
+      "ytm": 4.42,
       "duration": 1.82,
-      "asOf": "2026.12.17",
+      "asOf": "2026.12.18",
       "source": "https://investments.miraeasset.com/tigeretf/ko/product/search/detail/index.do?ksdFund=KR70094K0007",
-      "checkedAt": "2026.12.18"
+      "checkedAt": "2026.12.21"
     },
     "0269M0": {
-      "ytm": 4.0,
-      "duration": 0.87,
-      "asOf": "2026.12.17",
+      "ytm": 4.08,
+      "duration": 0.92,
+      "asOf": "2026.12.18",
       "source": "https://kbam.co.kr/products/44L3",
-      "checkedAt": "2026.12.18"
+      "checkedAt": "2026.12.21"
     }
   }
 }
