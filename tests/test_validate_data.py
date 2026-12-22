@@ -141,7 +141,11 @@ class TestValidateData(unittest.TestCase):
     def test_bonds_generated_block_mismatch_is_caught(self):
         path = self.tmp / "bonds.html"
         html = path.read_text(encoding="utf-8")
-        marker = '"code": "0000Y0"'
+        # 만기 도래로 종목이 빠지면 고정 코드는 사라지므로 첫 번째 종목 코드를 쓴다.
+        bonds = json.loads(
+            (self.tmp / "data" / "maturity_bonds.json").read_text(encoding="utf-8")
+        )
+        marker = f'"code": "{bonds["bonds"][0]["code"]}"'
         self.assertIn(marker, html)
         path.write_text(html.replace(marker, '"code": "999999"', 1), encoding="utf-8")
         self.assertTrue(any("INITIAL_BONDS" in e for e in self.errors()))
