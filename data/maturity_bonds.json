@@ -381,14 +381,14 @@
     "name": "FunETF",
     "definition": "합성총보수(TER) = 총보수 + 기타비용",
     "url": "https://www.funetf.co.kr",
-    "checkedAt": "2026.12.25"
+    "checkedAt": "2026.12.28"
   },
   "returnSource": {
     "name": "FunETF",
     "definition": "기간수익률(1개월·3개월·6개월·1년)은 FunETF 상품 상세 '기간별 수익률' 표의 NAV 기준 값(suikRt1·suikRt3·suikRt6·suikRt12). NAV는 분배금 재투자를 가정한 세전 수익률(실비용 반영). 종가 기준 수익률은 이 값과 다름.",
     "gijunYmd": "2026.12.24",
     "url": "https://www.funetf.co.kr",
-    "checkedAt": "2026.12.25",
+    "checkedAt": "2026.12.28",
     "navSource": "기준가(NAV): FunETF 기준가(gijunGa)=상품 상세 '기준가' 표 2026.12.24 값. 순자산: FunETF 순자산(억원)=네이버 종목 종합 API totalNav. 현재가: 2026.12.24 종가(네이버 금융)"
   }
 }
