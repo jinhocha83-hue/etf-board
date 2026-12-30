@@ -132,10 +132,15 @@ class TestValidateData(unittest.TestCase):
 
     def test_generated_block_mismatch_is_caught(self):
         # JSON은 그대로 두고 HTML 생성 블록만 손으로 고친 상황을 재현한다.
+        # 기준금리는 매일 갱신되므로 고정값 대신 현재 스냅샷의 cd91 값을 쓴다.
         path = self.tmp / "index.html"
         html = path.read_text(encoding="utf-8")
-        self.assertIn('"cd91": 3.42', html)
-        path.write_text(html.replace('"cd91": 3.42', '"cd91": 9.99', 1), encoding="utf-8")
+        snapshot = json.loads(
+            (self.tmp / "data" / "etf_snapshot.json").read_text(encoding="utf-8")
+        )
+        marker = f'"cd91": {snapshot["rates"]["cd91"]}'
+        self.assertIn(marker, html)
+        path.write_text(html.replace(marker, '"cd91": 9.99', 1), encoding="utf-8")
         self.assertTrue(any("INITIAL_RATES" in e for e in self.errors()))
 
     def test_bonds_generated_block_mismatch_is_caught(self):
