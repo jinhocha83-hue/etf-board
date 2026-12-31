@@ -110,8 +110,11 @@ class TestValidateData(unittest.TestCase):
         self.assertFalse(any("toPlusUrl" in e for e in self.errors()))
 
     def test_future_asof_is_caught(self):
+        # 데이터가 매일 갱신되므로 고정 날짜 대신 오늘(스냅샷 갱신일)+1일을 쓴다.
+        future = (self.today + dt.timedelta(days=1)).strftime("%Y.%m.%d")
+
         def bad(data):
-            data["etfs"][0]["asOf"] = "2026.12.31"
+            data["etfs"][0]["asOf"] = future
         self.mutate_json("data/etf_snapshot.json", bad)
         self.assertTrue(any("미래" in e or "뒤" in e for e in self.errors()))
 
